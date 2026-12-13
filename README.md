@@ -11,7 +11,8 @@ its weekly recipes-only backup plus the source of the page.
 - Improvement ideas on each recipe and on the Improve page. "Suggest ideas" asks Claude for new ones; "Try this" starts a new version with the change filled in.
 - Version history per recipe, with an ingredient diff between any two versions.
 - Batch scaling (½×, 1×, 2×, 3× or any multiplier) and a metric toggle.
-- Cook mode: one step at a time, large type, keeps the screen awake, arrow keys, built-in step timers.
+- The recipe card comes first everywhere: the recipe page opens on ingredients and method, and every recipe in the list, Cook tonight and Improve has its own Start cooking button.
+- Cook mode: gather the ingredients as a checklist, then one step at a time with a progress bar you can tap to jump between steps, Mark done, large type, keeps the screen awake, arrow keys, built-in step timers. It picks up where you left off.
 - A color cover for every dish; add your own photo from the recipe page and it replaces the cover.
 - On wide screens the open recipe sits beside the list. Ingredients and steps are checklists with progress.
 - Favorites, a "cooked" counter, tried marks, copy as text, dark mode.
