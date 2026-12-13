@@ -12,9 +12,12 @@ var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['
    recipes/{id}  the recipes, with every version
    ideas/{id}    improvement ideas: {forVersion, generated, items: [{title, why, change}]}
    photos/{id}   your own photo of a dish: {asset, url, updated}; it replaces the color cover
-   prefs/me      favorites, cooked counts, tried ideas and the metric setting, shared by your devices */
-var db = null, sample = null;
-var recipes = [], ideas = {}, loaded = { recipes: false, ideas: false, prefs: false }, loadErr = '';
+   prefs/me      favorites, cooked counts, tried ideas and the metric setting, shared by your devices
+   imports/{id}  links pasted on the home page: {url, status: queued|working|done|failed, created, kicked, recipe, title, error, dismissed} */
+var db = null, sample = null, mcp = null;
+// The scheduled task that reads pasted links and saves them as recipes; the page starts it through Claude Code Remote
+var IMPORT_TASK = 'trig_019gkRBEVm9NS42bQdLFFS8E';
+var recipes = [], ideas = {}, imports = [], loaded = { recipes: false, ideas: false, prefs: false }, loadErr = '';
 var store = { favs: {}, made: {}, tried: {} };
 var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: false };
 
@@ -345,6 +348,7 @@ function renderList() {
           cookBtn(t, cur(t)),
           h('button', { class: 'btn', type: 'button', onclick: function () { ui.pick = (ui.pick || 0) + 1; render(); } }, icon('shuffle'), 'Another one')))) :
       h('h1', { class: 'pagetitle' }, 'Recipes'),
+    filtering ? null : importBox(),
     h('div', { class: 'listhead' },
       h('div', null, h('h2', null, filtering ? shown.length + (shown.length === 1 ? ' recipe' : ' recipes') : 'All recipes'),
         h('p', { class: 'mute' }, recipes.length + ' recipes from your chats with Claude, every version kept.')),
@@ -356,6 +360,119 @@ function favBtn(r, after) {
   var on = !!store.favs[r.id];
   return h('button', { class: 'star', type: 'button', 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + r.title + (on ? ' from' : ' to') + ' favorites',
     onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, icon('heart', on));
+}
+
+/* ---------- add from a link ---------- */
+// A pasted link is queued in imports/; a Claude task reads the page (schema.org Recipe data first, else the
+// page text; for YouTube the description and any recipe page it links to) and saves the recipe.
+// Pasted recipe text is turned into a recipe right here with Claude.
+function urlId(u) { var n = 5381, i; for (i = 0; i < u.length; i++) n = (n * 33 + u.charCodeAt(i)) >>> 0; return 'u' + n.toString(36); }
+function cleanUrl(s) {
+  try { var u = new URL(s.trim()); } catch (e) { return ''; }
+  if (!/^https?:$/.test(u.protocol)) return '';
+  u.protocol = 'https:'; u.hash = '';
+  // One address per YouTube video, so the same video is never imported twice
+  var yt = /(^|\.)youtu\.be$/.test(u.hostname) ? u.pathname.slice(1) : /(^|\.)youtube\.com$/.test(u.hostname) ? (u.searchParams.get('v') || (u.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/) || [])[2]) : '';
+  if (yt) return 'https://www.youtube.com/watch?v=' + yt;
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'si', 'feature'].forEach(function (k) { u.searchParams.delete(k); });
+  return u.href;
+}
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } }
+function isVideo(u) { return /(^|\.)(youtube\.com|youtu\.be)$/.test(hostOf(u)); }
+// The task reads every queued link, so starting it needs no arguments
+function startImport() {
+  if (!mcp || !IMPORT_TASK) return Promise.resolve(false);
+  return mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: IMPORT_TASK }).then(function () { return true; });
+}
+function kick(imp) {
+  return startImport().then(function (ok) {
+    if (ok) return db.doc('imports/' + imp.id).update({ kicked: new Date().toISOString(), kickErr: '' });
+  }, function (e) {
+    return db.doc('imports/' + imp.id).update({ kickErr: (e && e.code) || 'error' });
+  });
+}
+function addLink(url, err, btn) {
+  var id = urlId(url), old = imports.filter(function (x) { return x.id === id; })[0];
+  var have = old && old.recipe && recipes.filter(function (r) { return r.id === old.recipe; })[0];
+  if (have) { toast('Already in your archive'); location.hash = 'r-' + have.id; return; }
+  var imp = { url: url, kind: isVideo(url) ? 'video' : 'page', status: 'queued', created: new Date().toISOString(), kicked: '', kickErr: '', recipe: '', title: '', error: '', dismissed: false };
+  btn.disabled = true;
+  db.doc('imports/' + id).set(imp).then(function () {
+    root.querySelector('#imp').value = '';
+    btn.disabled = false;
+    return kick(Object.assign({ id: id }, imp));
+  }).catch(function (e) { btn.disabled = false; err.textContent = 'Could not save the link (' + ((e && e.code) || 'error') + ').'; });
+}
+// Pasted recipe text: Claude turns it into a recipe card in the page
+function addText(text, err, btn) {
+  if (!sample) { err.textContent = 'Paste a link, or open this page in claude.ai to turn pasted text into a recipe.'; return; }
+  btn.disabled = true; btn.lastChild.textContent = 'Reading the recipe…'; err.textContent = '';
+  var prompt = 'Turn the recipe in the text below into JSON for a recipe card. Use only what the text says: never invent or estimate amounts, times or steps. ' +
+    'Answer with only one JSON object: {"title": string (the dish, sentence case), "cat": one of ' + JSON.stringify(CATS) + ', "tags": up to 4 short lowercase strings, ' +
+    '"summary": one sentence, "servings": number or null, "ing": [[amount as a number or null, unit (one of cup, tbsp, tsp, oz, lb, g, ml, pinch, quart, or ""), "the rest of the line"]], ' +
+    '"steps": [["short step title or \\"\\"", "what to do", seconds of waiting or cooking time named in the step, else 0]], "notes": string}. ' +
+    'If the text holds no recipe, answer {"title": ""}.\n\n' + text.slice(0, 40000);
+  sample.json(prompt, { modelTier: 'default' }).then(function (d) {
+    if (!d || !d.title || !Array.isArray(d.ing) || !d.ing.length) throw { code: 'no_recipe' };
+    return saveRecipe(d, '');
+  }).then(function (id) {
+    root.querySelector('#imp').value = '';
+    toast('Recipe added'); location.hash = 'r-' + id;
+  }, function (e) {
+    btn.disabled = false; btn.lastChild.textContent = 'Make recipe card';
+    err.textContent = e && e.code === 'no_recipe' ? 'Claude found no ingredient list in that text.' :
+      e && e.code === 'not_granted' ? 'This page needs your OK to ask Claude.' : 'Could not read that (' + ((e && e.code) || 'error') + '). Try again.';
+  });
+}
+function saveRecipe(d, src) {
+  var id = slug(String(d.title));
+  while (recipes.some(function (x) { return x.id === id; })) id += '-2';
+  var num = function (x) { return x == null || x === '' || isNaN(+x) ? null : +x; };
+  var ver = { v: 1, label: String(d.title), date: today(), changes: src ? 'Imported from ' + hostOf(src) + '.' : 'Added from pasted text.',
+    servings: num(d.servings),
+    ing: d.ing.filter(Array.isArray).map(function (t) { return [num(t[0]), String(t[1] || ''), String(t[2] || '')]; }),
+    steps: (Array.isArray(d.steps) ? d.steps : []).filter(Array.isArray).map(function (s) { return [String(s[0] || ''), String(s[1] || ''), num(s[2]) || 0]; }),
+    notes: String(d.notes || '') };
+  return db.doc('recipes/' + id).set({ title: String(d.title), cat: CATS.indexOf(d.cat) >= 0 ? d.cat : 'Other', tags: (Array.isArray(d.tags) ? d.tags : []).slice(0, 4).map(String),
+    src: src, srcTitle: '', summary: String(d.summary || ''), current: 1, updated: today(), partial: false, versions: [ver] }).then(function () { return id; });
+}
+function importRow(x) {
+  var r = x.recipe && recipes.filter(function (y) { return y.id === x.recipe; })[0];
+  var age = (Date.now() - new Date(x.created)) / 60000, stuck = (x.status === 'queued' || x.status === 'working') && age > 15;
+  var dismiss = h('button', { class: 'linkbtn', type: 'button', onclick: function () { db.doc('imports/' + x.id).update({ dismissed: true }); } }, 'Dismiss');
+  var retry = h('button', { class: 'linkbtn', type: 'button', onclick: function () { retry.disabled = true; db.doc('imports/' + x.id).update({ status: 'queued', error: '' }).then(function () { return kick(x); }); } }, 'Try again');
+  var msg;
+  if (x.status === 'done' && r) msg = [h('span', null, 'Added '), h('a', { href: '#r-' + r.id }, r.title)];
+  else if (x.status === 'failed') msg = h('span', { class: 'err' }, x.error || 'No recipe found on that page.', ' You can paste the recipe text instead.');
+  else if (x.kickErr) msg = h('span', { class: 'err' }, x.kickErr === 'not_in_manifest' || x.kickErr === 'approval_required' ? 'Allow this page to use Claude Code Remote, then try again.' :
+    x.kickErr === 'server_not_connected' || x.kickErr === 'needs_reauth' ? 'Connect Claude Code Remote in claude.ai Settings, Connectors, then try again.' : 'Could not start Claude (' + x.kickErr + ').');
+  else if (stuck) msg = h('span', null, 'This is taking longer than usual.');
+  else if (x.kicked || x.status === 'working') msg = h('span', null, h('i', { class: 'spin', 'aria-hidden': 'true' }), 'Claude is reading the ' + (x.kind === 'video' ? 'video' : 'page') + '. This takes a minute or two.');
+  else msg = h('span', null, mcp ? 'Starting Claude…' : 'Saved. Open this page in claude.ai to have Claude read it.');
+  return h('li', null,
+    h('a', { class: 'host', href: x.url, target: '_blank', rel: 'noopener' }, isVideo(x.url) ? 'YouTube' : hostOf(x.url)),
+    h('div', { class: 'st', 'aria-live': 'polite' }, msg),
+    h('div', { class: 'ia' }, x.status === 'failed' || x.kickErr || stuck ? retry : null, x.status === 'working' && !stuck ? null : dismiss));
+}
+function importBox() {
+  if (!db) return null;
+  var err = h('p', { class: 'err', role: 'alert' });
+  var input = h('input', { id: 'imp', type: 'text', inputmode: 'url', autocomplete: 'off', placeholder: 'Paste a YouTube or recipe link', 'aria-label': 'Recipe link or recipe text' });
+  var btn = h('button', { class: 'btn pri', type: 'submit' }, icon('plus'), 'Make recipe card');
+  var form = h('form', { class: 'impform', onsubmit: function (e) {
+    e.preventDefault(); err.textContent = '';
+    var v = input.value.trim(), url = /^\S+$/.test(v) ? cleanUrl(/^[\w-]+(\.[\w-]+)+\//.test(v) ? 'https://' + v : v) : '';
+    if (!v) { input.focus(); return; }
+    if (url) addLink(url, err, btn);
+    else if (v.length > 60) addText(v, err, btn);
+    else err.textContent = 'That does not look like a link. Paste the whole address, starting with https://';
+  } }, h('div', { class: 'searchbox' }, icon('link'), input), btn);
+  var list = imports.filter(function (x) { return !x.dismissed; }).sort(function (a, b) { return (b.created || '').localeCompare(a.created || ''); }).slice(0, 5);
+  return h('section', { class: 'importer', 'aria-label': 'Add a recipe from a link' },
+    h('h2', null, 'Add a recipe from a link'),
+    h('p', { class: 'mute' }, 'Paste a YouTube video or any recipe page and Claude makes the recipe card. You can paste the recipe text itself too.'),
+    form, err,
+    list.length ? h('ul', { class: 'imports' }, list.map(importRow)) : null);
 }
 
 /* ---------- detail ---------- */
@@ -405,7 +522,7 @@ function detailNodes(r, inPane) {
           h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
           h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'),
           photoBtn(r),
-          r.src && /^https:\/\//.test(r.src) ? h('a', { class: 'btn quiet', href: r.src, target: '_blank', rel: 'noopener' }, icon('link'), 'Source chat') : null))),
+          r.src && /^https:\/\//.test(r.src) ? h('a', { class: 'btn quiet', href: r.src, target: '_blank', rel: 'noopener' }, icon('link'), /^https:\/\/claude\.ai\//.test(r.src) ? 'Source chat' : 'Source') : null))),
     !full ? h('div', { class: 'banner' }, h('b', null, 'Summary only. '), r.summary || '', ' The full recipe is in the source chat. Add it here with New version.') : null,
     full ? h('div', { class: 'cols' },
       h('section', { class: 'panel ingp' }, h('h2', null, 'Ingredients'), ctrl, ingChecklist(r, v)),
@@ -729,7 +846,7 @@ function render() {
 wide.addEventListener('change', function () { if (!busy()) render(); });
 function busy() {
   var ae = document.activeElement;
-  return document.getElementById('modal') || document.querySelector('.cook') || (ae && ae.tagName === 'INPUT' && ae.type === 'search');
+  return document.getElementById('modal') || document.querySelector('.cook') || (ae && ae.tagName === 'INPUT' && (ae.type === 'search' || ae.id === 'imp'));
 }
 function refresh() { if (!busy()) render(); }
 window.addEventListener('hashchange', function () {
@@ -760,6 +877,10 @@ function start(d) {
     snap.docs.forEach(function (x) { var d = x.data(); if (d.asset) { photos[x.id] = d.url || '/_blob/' + d.asset; if (d.credit) credits[x.id] = d; } });
     refresh();
   }, function () { /* photos are optional */ });
+  db.collection('imports').onSnapshot(function (snap) {
+    imports = snap.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); });
+    refresh();
+  }, function () { /* imports are optional */ });
   db.doc('prefs/me').onSnapshot(function (snap) {
     var d = snap.exists ? snap.data() : {};
     if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
@@ -771,5 +892,6 @@ if (window.claude && window.claude.use) {
   window.claude.use('db').then(start, function () { start(null); });
   window.claude.use('assets').then(function (x) { assets = x; if (assets && loaded.recipes) refresh(); }, function () {});
   window.claude.use('sample').then(function (x) { sample = x; if (sample && loaded.recipes) refresh(); }, function () {});
+  window.claude.use('mcp').then(function (x) { mcp = x; }, function () {});
 } else start(null);
 })();

@@ -17,13 +17,14 @@ its weekly recipes-only backup plus the source of the page.
 - On wide screens the open recipe sits beside the list. Ingredients and steps are checklists with progress.
 - Favorites, a "cooked" counter, tried marks, copy as text, dark mode.
 - Add recipes or new versions in the page; they save straight to the artifact's database.
+- Add a recipe from a link: paste a YouTube video or any recipe page on the home page and Claude makes the recipe card. The page queues the link and starts the "Recipe link imports" scheduled task through the Claude Code Remote connector; that task reads the page with WebFetch (schema.org Recipe data first, else the page text; for YouTube the description and any recipe page it links to) and saves the recipe. Pasting the recipe text itself makes the card right away with Claude in the page.
 
 Favorites, cooked counts, tried marks, the metric setting, ideas and photos sync across devices
 through the artifact's database. None of them are backed up here.
 
 ## Files
 
-- `index.html`, `app.js`, `styles.css`: the artifact page. It needs the artifact's `db` and `sample` capabilities, so it only works inside claude.ai.
+- `index.html`, `app.js`, `styles.css`: the artifact page. It needs the artifact's `db`, `sample` and `mcp` (Claude Code Remote, `fire_trigger`) capabilities, so it only works inside claude.ai.
 - `data/recipes.json`: the weekly backup of the artifact's `recipes` collection.
 - `scripts/sync_artifact_dump.py`: merges a `db_list` dump into `data/recipes.json`.
 - `scripts/import_export.py`: optional; extracts recipes from a claude.ai data export.
