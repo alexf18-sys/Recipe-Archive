@@ -197,7 +197,7 @@ var COVERS = {
   'cake-fudge-icing': ['#3B2219', '#E9B68C', 'Fudge']
 };
 var SPARE = [['#2F5D50', '#BFE3D2'], ['#7A3B69', '#F4C9E6'], ['#C4572B', '#FFDCC9'], ['#1F4E79', '#C9DFF4'], ['#6B6B1F', '#EAEAB8'], ['#8E3B2E', '#F7C9BE']];
-var photos = {}, assets = null;
+var photos = {}, credits = {}, assets = null;
 function coverOf(r) {
   var c = COVERS[r.id];
   if (c) return c;
@@ -222,7 +222,7 @@ function photoBtn(r) {
     if (!f) return;
     btn.disabled = true; btn.lastChild.textContent = 'Uploading…';
     shrink(f).then(function (blob) { return assets.upload(blob); })
-      .then(function (a) { return db.doc('photos/' + r.id).set({ asset: a.id, url: a.url, updated: today() }); })
+      .then(function (a) { return db.doc('photos/' + r.id).set({ asset: a.id, url: a.url, updated: today() }); }) // your own photo needs no credit
       .then(function () { toast('Photo saved'); },
         function (e) { btn.disabled = false; btn.lastChild.textContent = has ? 'Change photo' : 'Add photo'; toast((e && e.message) || 'Could not save the photo.'); });
   });
@@ -230,6 +230,13 @@ function photoBtn(r) {
     has ? h('button', { class: 'btn glass', type: 'button', onclick: function () {
       db.doc('photos/' + r.id).delete().then(function () { toast('Photo removed'); }, function () { toast('Could not remove the photo.'); });
     } }, 'Remove') : null);
+}
+// Credit for a stock photo: photographer, license and a link to its page
+function creditLine(r) {
+  var c = credits[r.id];
+  if (!c || !photos[r.id]) return null;
+  var text = 'Photo: ' + c.credit + (c.license ? ', ' + c.license : '');
+  return h('p', { class: 'credit' }, /^https:\/\//.test(c.source || '') ? h('a', { href: c.source, target: '_blank', rel: 'noopener' }, text) : text);
 }
 // Scale a photo to at most 1800px on its long side before uploading it
 function shrink(file) {
@@ -368,7 +375,7 @@ function detailNodes(r, inPane) {
   return [
     inPane ? null : h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'),
     h('header', { class: 'rhead' },
-      h('div', { class: 'heroimg' }, cover(r, 'hero', photoBtn(r))),
+      h('div', { class: 'heroimg' }, cover(r, 'hero', photoBtn(r)), creditLine(r)),
       h('div', { class: 'rtitle' },
         h('p', { class: 'kicker' }, r.cat),
         h(inPane ? 'h2' : 'h1', { class: 'title' }, r.title),
@@ -706,7 +713,8 @@ function start(d) {
     loaded.ideas = true; refresh();
   }, function () { /* ideas are optional */ });
   db.collection('photos').onSnapshot(function (snap) {
-    photos = {}; snap.docs.forEach(function (x) { var d = x.data(); if (d.asset) photos[x.id] = d.url || '/_blob/' + d.asset; });
+    photos = {}; credits = {};
+    snap.docs.forEach(function (x) { var d = x.data(); if (d.asset) { photos[x.id] = d.url || '/_blob/' + d.asset; if (d.credit) credits[x.id] = d; } });
     refresh();
   }, function () { /* photos are optional */ });
   db.doc('prefs/me').onSnapshot(function (snap) {
