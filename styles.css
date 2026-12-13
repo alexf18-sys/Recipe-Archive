@@ -382,3 +382,25 @@ kbd { font: 600 12px/1 var(--sans); padding: 4px 7px; border: 1px solid var(--li
   .ingp { position: static; }
   .ing input, .sn input { display: none; }
 }
+
+/* Grid card: ingredient rows on the left, step boxes that combine them on the right */
+.layout { margin-bottom: 14px; }
+.gscroll { overflow-x: auto; border-radius: var(--r-md); }
+.gcard { border-collapse: collapse; width: 100%; min-width: calc(220px + var(--gsteps, 4) * 170px); background: var(--surface); font-size: 15px; line-height: 1.45; }
+.gcard caption { caption-side: bottom; text-align: left; padding: 10px 2px 0; font-size: 13px; }
+.gcard th, .gcard td { border: 1.5px solid var(--ink); padding: 10px 12px; vertical-align: top; text-align: left; }
+.gi { font-weight: 400; min-width: 200px; }
+.gi b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.gs { min-width: 170px; }
+.gs b { display: block; font: 700 15px/1.3 var(--sans); margin-bottom: 4px; }
+.gs p { margin: 0; color: var(--ink-2); }
+.gs .timer { margin-top: 8px; min-height: 34px; font-size: 13px; background: var(--surface); }
+.gn { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-bottom: 6px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font: 700 12px/1 var(--sans); }
+.gs.c0 { background: #FBEFD9; } .gs.c1 { background: #E6F0E3; } .gs.c2 { background: #E3ECF5; }
+.gs.c3 { background: #F5E4E1; } .gs.c4 { background: #ECE6F4; } .gs.c5 { background: #F2F0DA; }
+.gserve { vertical-align: middle !important; text-align: center !important; background: var(--ink); color: var(--on-ink); min-width: 90px; }
+.gserve b { display: block; font: 800 18px/1.2 var(--display); }
+.gserve span { font-size: 13px; opacity: .8; }
+:root[data-theme=dark] .gs[class*=" c"] { background: var(--sunk); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .gs[class*=" c"] { background: var(--sunk); } }
+@media print { .gscroll { overflow: visible; } .gcard { min-width: 0; font-size: 11px; } .gs .timer { display: none; } }

@@ -13,12 +13,13 @@ its weekly recipes-only backup plus the source of the page.
 - Batch scaling (½×, 1×, 2×, 3× or any multiplier) and a metric toggle.
 - The recipe card comes first everywhere: the recipe page opens on ingredients and method, and every recipe in the list, Cook tonight and Improve has its own Start cooking button.
 - Cook mode: gather the ingredients as a checklist, then one step at a time with a progress bar you can tap to jump between steps, Mark done, large type, keeps the screen awake, arrow keys, built-in step timers. It picks up where you left off.
+- Grid card: switch any recipe page from List to Grid card to see the whole recipe on one table, ingredient rows on the left and each step a box to their right that covers what it combines, ending in Serve. The app works out which step uses each ingredient from the step text; anything it can't place joins the first step. The choice syncs across devices.
 - A color cover for every dish; add your own photo from the recipe page and it replaces the cover.
 - On wide screens the open recipe sits beside the list. Ingredients and steps are checklists with progress.
 - Favorites, a "cooked" counter, tried marks, copy as text, dark mode.
 - Add recipes or new versions in the page; they save straight to the artifact's database.
 
-Favorites, cooked counts, tried marks, the metric setting, ideas and photos sync across devices
+Favorites, cooked counts, tried marks, the metric and grid card settings, ideas and photos sync across devices
 through the artifact's database. None of them are backed up here.
 
 ## Files

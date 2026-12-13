@@ -12,11 +12,11 @@ var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['
    recipes/{id}  the recipes, with every version
    ideas/{id}    improvement ideas: {forVersion, generated, items: [{title, why, change}]}
    photos/{id}   your own photo of a dish: {asset, url, updated}; it replaces the color cover
-   prefs/me      favorites, cooked counts, tried ideas and the metric setting, shared by your devices */
+   prefs/me      favorites, cooked counts, tried ideas, the metric and grid card settings, shared by your devices */
 var db = null, sample = null;
 var recipes = [], ideas = {}, loaded = { recipes: false, ideas: false, prefs: false }, loadErr = '';
 var store = { favs: {}, made: {}, tried: {} };
-var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: false };
+var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: false, grid: false };
 
 /* Cooking progress per recipe version, kept on this device: {'id@v': {ing: {i: 1}, step: {i: 1}}} */
 var prog = {};
@@ -34,7 +34,7 @@ function save() {
   if (!db || !loaded.prefs) { toast('Not connected, so this was not saved.'); return; }
   if (saving) { saveAgain = true; return; }
   saving = true;
-  db.doc('prefs/me').set({ favs: store.favs, made: store.made, tried: store.tried, metric: ui.metric }).then(done, function (e) { toast('Could not save (' + ((e && e.code) || 'error') + ').'); done(); });
+  db.doc('prefs/me').set({ favs: store.favs, made: store.made, tried: store.tried, metric: ui.metric, grid: ui.grid }).then(done, function (e) { toast('Could not save (' + ((e && e.code) || 'error') + ').'); done(); });
   function done() { saving = false; if (saveAgain) { saveAgain = false; save(); } }
 }
 
@@ -407,6 +407,10 @@ function detailNodes(r, inPane) {
           photoBtn(r),
           r.src && /^https:\/\//.test(r.src) ? h('a', { class: 'btn quiet', href: r.src, target: '_blank', rel: 'noopener' }, icon('link'), 'Source chat') : null))),
     !full ? h('div', { class: 'banner' }, h('b', null, 'Summary only. '), r.summary || '', ' The full recipe is in the source chat. Add it here with New version.') : null,
+    full && steps.length ? h('div', { class: 'seg layout noprint', role: 'group', 'aria-label': 'Card layout' }, [[false, 'List'], [true, 'Grid card']].map(function (o) {
+      return h('button', { type: 'button', 'aria-pressed': String(ui.grid === o[0]), onclick: function () { ui.grid = o[0]; save(); redraw(r); } }, o[1]);
+    })) : null,
+    full && steps.length && ui.grid ? h('section', { class: 'panel gridp' }, ctrl, gridCard(v, steps)) :
     full ? h('div', { class: 'cols' },
       h('section', { class: 'panel ingp' }, h('h2', null, 'Ingredients'), ctrl, ingChecklist(r, v)),
       steps.length ? h('section', { class: 'panel' }, h('h2', null, 'Method'), stepChecklist(r, v, steps)) : null) : null,
@@ -420,6 +424,45 @@ function detailNodes(r, inPane) {
         return h('li', { class: d.k }, h('span', { class: 'k' }, d.k === 'add' ? 'Added' : d.k === 'del' ? 'Removed' : 'Changed'), d.t);
       })) : h('p', { class: 'mute noprint' }, 'Same ingredients and amounts.')) : null) : null,
     ideasPanel(r)];
+}
+
+/* ---------- grid card ---------- */
+// The whole recipe on one card: ingredient rows on the left, and each step a box to their right that
+// covers every ingredient it adds plus the steps before it. Read left to right, ending at Serve.
+var GRID_SKIP = { fresh: 1, large: 1, small: 1, medium: 1, dried: 1, diced: 1, chopped: 1, minced: 1, sliced: 1, ground: 1, whole: 1, dry: 1, hot: 1, cold: 1, warm: 1, with: 1, and: 1, for: 1, the: 1, plus: 1, more: 1, low: 1, sodium: 1, inch: 1, cubes: 1 };
+function gridWords(t) { return keyOf(t[2]).split(/[^a-z]+/).filter(function (w) { return w.length > 2 && !GRID_SKIP[w]; }); }
+// The first step that names an ingredient by its last word ("vinegar") or by a word no other ingredient uses; 0 if none does
+function firstStepOf(t, texts, shared) {
+  var words = gridWords(t), head = words[words.length - 1];
+  var res = words.filter(function (w) { return w === head || shared[w] === 1; }).map(function (w) {
+    return new RegExp('\\b' + (w.length > 3 ? w.replace(/(es|s)$/, '') : w) + '(?:s|es)?\\b');
+  });
+  for (var i = 0; i < texts.length; i++) if (res.some(function (re) { return re.test(texts[i]); })) return i;
+  return 0;
+}
+function gridCard(v, steps) {
+  var texts = steps.map(function (s) { return ((s[0] || '') + ' ' + s[1]).toLowerCase(); });
+  var shared = {};
+  v.ing.forEach(function (t) { gridWords(t).forEach(function (w) { shared[w] = (shared[w] || 0) + 1; }); });
+  var rows = v.ing.map(function (t, i) { return { t: t, k: firstStepOf(t, texts, shared), i: i }; });
+  // Steps before the first one that adds an ingredient share that step's rows
+  var first = Math.min.apply(null, rows.map(function (x) { return x.k; }));
+  rows.forEach(function (x) { if (x.k === first) x.k = 0; });
+  rows.sort(function (a, b) { return a.k - b.k || a.i - b.i; });
+  var upTo = steps.map(function (_, j) { return rows.filter(function (x) { return x.k <= j; }).length; });
+  var body = rows.map(function (x, n) {
+    var tr = h('tr', null, h('th', { scope: 'row', colspan: x.k + 1, class: 'gi' }, h('b', null, qtyUnit(x.t, ui.scale)), ' ', x.t[2]));
+    if (n === 0) {
+      steps.forEach(function (s, j) {
+        tr.appendChild(h('td', { rowspan: upTo[j], class: 'gs c' + (j % 6) },
+          h('span', { class: 'gn' }, j + 1), s[0] ? h('b', null, s[0]) : null, h('p', null, s[1]), s[2] ? timerBtn(s) : null));
+      });
+      tr.appendChild(h('td', { rowspan: rows.length, class: 'gserve' }, h('b', null, 'Serve'), v.servings ? h('span', null, fmtQty(v.servings * ui.scale) + ' servings') : null));
+    }
+    return tr;
+  });
+  return h('div', { class: 'gscroll', tabindex: '0', role: 'region', 'aria-label': 'Grid recipe card' },
+    h('table', { class: 'gcard', style: '--gsteps:' + steps.length }, h('caption', { class: 'mute' }, 'Each box combines everything to its left.'), h('tbody', null, body)));
 }
 
 /* ---------- cooking checklists ---------- */
@@ -764,7 +807,7 @@ function start(d) {
     var d = snap.exists ? snap.data() : {};
     if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
     store = { favs: Object.assign({}, d.favs), made: Object.assign({}, d.made), tried: Object.assign({}, d.tried) };
-    ui.metric = !!d.metric; loaded.prefs = true; refresh();
+    ui.metric = !!d.metric; ui.grid = !!d.grid; loaded.prefs = true; refresh();
   }, function () { /* prefs are optional */ });
 }
 if (window.claude && window.claude.use) {
