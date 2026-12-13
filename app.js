@@ -8,16 +8,23 @@ var UF = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛':
 // US unit -> [metric unit, factor]; tbsp and tsp stay as they are
 var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['ml', 946.4] };
 
-var base = [];          // recipes from data/recipes.json
-var ideas = {};         // improvement ideas from data/suggestions.json, by recipe id
-var recipes = [];       // base merged with local edits
-var store = load('ra.store', { local: {}, favs: {}, made: {} });
-delete store.shop; // the grocery list was removed; the GLP-1 app keeps the kitchen list
-store.tried = store.tried || {};
-var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: load('ra.metric', false) };
+/* Data lives in this artifact's database:
+   recipes/{id}  the recipes, with every version
+   ideas/{id}    improvement ideas: {forVersion, generated, items: [{title, why, change}]}
+   prefs/me      favorites, cooked counts, tried ideas and the metric setting, shared by your devices */
+var db = null, sample = null;
+var recipes = [], ideas = {}, loaded = { recipes: false, ideas: false, prefs: false }, loadErr = '';
+var store = { favs: {}, made: {}, tried: {} };
+var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: false };
 
-function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-function save() { try { localStorage.setItem('ra.store', JSON.stringify(store)); localStorage.setItem('ra.metric', JSON.stringify(ui.metric)); } catch (e) { toast('This browser is not saving changes.'); } }
+var saving = false, saveAgain = false;
+function save() {
+  if (!db || !loaded.prefs) { toast('Not connected, so this was not saved.'); return; }
+  if (saving) { saveAgain = true; return; }
+  saving = true;
+  db.doc('prefs/me').set({ favs: store.favs, made: store.made, tried: store.tried, metric: ui.metric }).then(done, function (e) { toast('Could not save (' + ((e && e.code) || 'error') + ').'); done(); });
+  function done() { saving = false; if (saveAgain) { saveAgain = false; save(); } }
+}
 
 function h(tag, attrs) {
   var e = document.createElement(tag), k, v, kids = Array.prototype.slice.call(arguments, 2);
@@ -45,7 +52,6 @@ var ICONS = {
   shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
   play: 'M7 4.5v15l12-7.5z',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
-  print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z',
   star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
@@ -102,7 +108,7 @@ function parseLine(line) {
 function lineOf(t) { return [[fmtQty(t[0]), t[1]].filter(Boolean).join(' '), t[2]].filter(Boolean).join(' '); }
 function fmtDate(s) { var d = new Date(s + 'T12:00:00'); return isNaN(d) ? (s || '') : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
 function fmtSecs(n) { return n >= 3600 ? (Math.round(n / 360) / 10) + ' hr' : Math.round(n / 60) + ' min'; }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'recipe'; }
 
 /* ---------- recipes ---------- */
@@ -110,19 +116,6 @@ function getV(r, n) { return r.versions.filter(function (v) { return v.v === n; 
 function cur(r) { return getV(r, r.current) || r.versions[r.versions.length - 1]; }
 function stepsOf(r, v) { if (v.steps && v.steps.length) return v.steps; var s = v.stepsSame && getV(r, v.stepsSame); return s ? stepsOf(r, s) : []; }
 function totalTime(steps) { return steps.reduce(function (a, s) { return a + (s[2] || 0); }, 0); }
-function rebuild() {
-  var byId = {};
-  base.forEach(function (r) { byId[r.id] = JSON.parse(JSON.stringify(r)); });
-  Object.keys(store.local).forEach(function (id) {
-    var l = store.local[id], r = byId[id];
-    if (!r) { byId[id] = JSON.parse(JSON.stringify(l)); return; }
-    var have = {}; r.versions.forEach(function (v) { have[v.v] = 1; });
-    l.versions.forEach(function (v) { if (!have[v.v]) r.versions.push(v); });
-    if (l.current > r.current) { r.current = l.current; r.updated = l.updated; r.partial = false; }
-  });
-  recipes = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (r) { return r.versions && r.versions.length; });
-}
-function hasLocal() { return Object.keys(store.local).length > 0; }
 function diffIng(a, b) {
   var am = {}, bm = {}, out = [];
   (a || []).forEach(function (t) { am[keyOf(t[2])] = t; });
@@ -191,8 +184,6 @@ function renderList() {
       h('div', { class: 'acts' },
         h('button', { class: 'btn pri', type: 'button', onclick: function () { openEditor(null); } }, icon('plus'), 'Add a recipe'),
         h('button', { class: 'btn', type: 'button', onclick: surprise }, icon('shuffle'), 'Pick one for me'))),
-    hasLocal() ? h('div', { class: 'banner' }, 'You have edits saved only in this browser. ',
-      h('button', { class: 'btn quiet', type: 'button', onclick: exportJson }, 'Download recipes.json'), ' and commit it to keep them everywhere.') : null,
     h('div', { class: 'layout' },
       h('nav', { class: 'cats', 'aria-label': 'Categories' }, groups.map(function (g) {
         var n = recipes.filter(g[1]).length;
@@ -208,7 +199,7 @@ function renderList() {
 function row(r) {
   var v = cur(r), n = r.versions.length, ing = (v.ing || []).map(function (t) { return keyOf(t[2]); }).filter(Boolean);
   return h('li', { class: 'row' },
-    h('a', { class: 't', href: '#r/' + r.id }, r.title),
+    h('a', { class: 't', href: '#r-' + r.id }, r.title),
     h('div', { class: 'sub' }, r.partial ? 'Summary only: ' + (r.summary || 'full card in the source chat') : ing.slice(0, 6).join(', ') + (ing.length > 6 ? ', and ' + (ing.length - 6) + ' more' : '')),
     h('div', { class: 'side' },
       r.partial ? h('span', { class: 'meta' }, 'Summary') : h('span', { class: 'meta' }, ing.length + ' ingredients'),
@@ -223,7 +214,7 @@ function favBtn(r, after) {
 }
 function surprise() {
   var pool = recipes.filter(function (r) { return !r.partial; });
-  if (pool.length) location.hash = 'r/' + pool[Math.floor(Math.random() * pool.length)].id;
+  if (pool.length) location.hash = 'r-' + pool[Math.floor(Math.random() * pool.length)].id;
 }
 
 /* ---------- detail ---------- */
@@ -266,7 +257,6 @@ function renderDetail(r) {
         favBtn(r, function () { renderDetail(r); }),
         full ? h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), 'Start cooking') : null,
         h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, icon('print'), 'Print'),
         h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'))),
     rail,
     h('div', { class: 'panel' },
@@ -306,12 +296,33 @@ function ideaList(r, compact) {
   }));
 }
 function ideasPanel(r) {
-  var s = ideas[r.id];
-  if (!s || !s.items || !s.items.length) return null;
+  var s = ideas[r.id], has = s && s.items && s.items.length;
+  var err = h('p', { class: 'err', role: 'alert' });
+  var btn = sample && db ? h('button', { class: 'btn', type: 'button', onclick: function () { suggest(r, btn, err); } }, icon('spark'), has ? 'Suggest more ideas' : 'Suggest ideas') : null;
   return h('section', { class: 'panel noprint', id: 'ideas' },
     h('h2', null, 'Ways to make it better'),
-    s.forVersion < r.current ? h('p', { class: 'mute' }, 'Written for version ' + s.forVersion + '. Some ideas may already be in the latest version.') : null,
-    ideaList(r, false));
+    has && s.forVersion < r.current ? h('p', { class: 'mute' }, 'Written for version ' + s.forVersion + '. Some ideas may already be in the latest version.') : null,
+    has ? ideaList(r, false) : h('p', { class: 'mute' }, btn ? 'No ideas yet. Ask Claude for a few specific changes to this version.' : 'No ideas yet.'),
+    err, btn);
+}
+function suggest(r, btn, err) {
+  var v = cur(r), s = ideas[r.id], keep = s && s.forVersion === r.current ? s.items : [];
+  btn.disabled = true; btn.lastChild.textContent = 'Asking Claude…'; err.textContent = '';
+  var prompt = 'You improve home recipes. Suggest 3 specific, cooking-accurate improvements to the recipe below. ' +
+    'Each must give amounts or times, must not repeat what the recipe already does, and must not repeat these existing ideas: ' +
+    (keep.map(function (x) { return x.title; }).join('; ') || 'none') + '.\n' +
+    'Answer with only a JSON array of objects with string fields "title" (under 60 characters, sentence case), "why" (one sentence) and "change" (one or two sentences, what to do).\n\n' +
+    recipeText(r, v, 1);
+  sample.json(prompt, { modelTier: 'default' }).then(function (out) {
+    var items = (Array.isArray(out) ? out : []).filter(function (x) { return x && typeof x.title === 'string' && typeof x.change === 'string'; })
+      .slice(0, 3).map(function (x) { return { title: x.title.slice(0, 80), why: String(x.why || ''), change: x.change }; });
+    if (!items.length) throw { code: 'empty' };
+    return db.doc('ideas/' + r.id).set({ forVersion: r.current, generated: today(), items: keep.concat(items) });
+  }).then(function () { toast('Added new ideas'); }, function (e) {
+    btn.disabled = false; btn.lastChild.textContent = 'Try again';
+    err.textContent = e && e.code === 'not_granted' ? 'Claude is not allowed to answer from this page.' :
+      e && e.code === 'rate_limited' ? 'Too many requests. Wait a minute, then try again.' : 'Claude could not suggest ideas this time.';
+  });
 }
 function renderImprove() {
   setNav('improve');
@@ -322,8 +333,8 @@ function renderImprove() {
     h('section', { class: 'hero' }, h('div', null, h('h1', null, 'Make them better'),
       h('p', { class: 'mute' }, total ? total + ' ideas for ' + list.length + ' recipes. You have tried ' + tried + '. Choose Try this to start a new version with the change filled in.' : ''))),
     list.length ? h('div', null, list.map(function (r) {
-      return h('section', { class: 'panel' }, h('h2', null, h('a', { href: '#r/' + r.id, style: 'color:inherit' }, r.title)), ideaList(r, true));
-    })) : h('div', { class: 'empty' }, h('p', null, 'No ideas yet. The daily sync writes them for new and changed recipes.')));
+      return h('section', { class: 'panel' }, h('h2', null, h('a', { href: '#r-' + r.id, style: 'color:inherit' }, r.title)), ideaList(r, true));
+    })) : h('div', { class: 'empty' }, h('p', null, 'No ideas yet. Open a recipe and choose Suggest ideas.')));
 }
 
 /* ---------- timers ---------- */
@@ -394,7 +405,17 @@ function modal(node, guard) {
 function closeModal(force) {
   var m = document.getElementById('modal');
   if (!m) return;
-  if (!force && modalGuard && modalGuard() && !confirm('Discard your changes?')) return;
+  if (!force && modalGuard && modalGuard()) {
+    var sh = m.querySelector('.sheet'), bar = sh.querySelector('.discard');
+    if (!bar) {
+      bar = h('div', { class: 'banner discard', role: 'alert' }, 'Discard your changes? ',
+        h('button', { class: 'btn', type: 'button', onclick: function () { closeModal(true); } }, 'Discard'), ' ',
+        h('button', { class: 'btn quiet', type: 'button', onclick: function () { bar.remove(); } }, 'Keep editing'));
+      sh.insertBefore(bar, sh.children[1]);
+    }
+    bar.querySelector('button').focus();
+    return;
+  }
   m.remove(); document.body.classList.remove('locked'); modalGuard = null;
   if (modalReturn && modalReturn.isConnected) modalReturn.focus();
 }
@@ -406,7 +427,7 @@ document.addEventListener('keydown', function (e) {
   }
 });
 function openEditor(r, idea) {
-  var b = r ? cur(r) : null, f = {}, errP = h('p', { class: 'err', role: 'alert' });
+  var b = r ? cur(r) : null, f = {}, errP = h('p', { class: 'err', role: 'alert' }), sheetSave;
   function field(label, el, id) { el.id = id; f[id] = el; return h('label', { for: id }, label, el); }
   var steps0 = b ? stepsOf(r, b) : [];
   modal(h('div', { class: 'sheet' },
@@ -422,7 +443,7 @@ function openEditor(r, idea) {
     field('Method, one step per line (Title: what to do, add "(10 min)" for a timer)', h('textarea', null, steps0.map(function (s) { return (s[0] ? s[0] + ': ' : '') + s[1]; }).join('\n')), 'e_steps'),
     field('Notes', h('textarea', { style: 'min-height:70px' }, b && b.notes ? b.notes : ''), 'e_notes'),
     errP,
-    h('div', { class: 'acts' }, h('button', { class: 'btn pri', type: 'button', onclick: submit }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: function () { closeModal(); } }, 'Cancel'))),
+    h('div', { class: 'acts' }, sheetSave = h('button', { class: 'btn pri', type: 'button', onclick: submit }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: function () { closeModal(); } }, 'Cancel'))),
     function () { return snap() !== start; });
   function snap() { return Object.keys(f).map(function (k) { return f[k].value; }).join('\u0000'); }
   var start = snap();
@@ -438,28 +459,23 @@ function openEditor(r, idea) {
     });
     var ver = { v: r ? Math.max.apply(null, r.versions.map(function (x) { return x.v; })) + 1 : 1, label: label, date: today(), changes: f.e_changes.value.trim(),
       servings: f.e_serv.value ? +f.e_serv.value : null, ing: ing, steps: st, notes: f.e_notes.value.trim() };
-    var id;
+    if (!db) { errP.textContent = 'Not connected, so nothing can be saved. Open this page signed in on claude.ai.'; return; }
+    var id, p, btn = sheetSave;
     if (r) {
       id = r.id;
-      var l = store.local[id] || { id: id, versions: [] };
-      l.versions.push(ver); l.current = ver.v; l.updated = today();
-      if (idea) store.tried[ideaKey(r, idea)] = 1;
-      store.local[id] = l;
+      p = db.doc('recipes/' + id).update({ versions: r.versions.concat([ver]), current: ver.v, updated: today(), partial: false });
     } else {
       var src = f.e_src.value.trim();
       id = slug(f.e_title.value);
       while (recipes.some(function (x) { return x.id === id; })) id += '-2';
-      store.local[id] = { id: id, title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] };
+      p = db.doc('recipes/' + id).set({ title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] });
     }
-    save(); rebuild(); closeModal(true);
-    ui.cur = null; location.hash = 'r/' + id; render();
-    toast('Saved in this browser');
+    btn.disabled = true; btn.textContent = 'Saving…'; errP.textContent = '';
+    p.then(function () {
+      if (r && idea) { store.tried[ideaKey(r, idea)] = 1; save(); }
+      closeModal(true); ui.cur = null; location.hash = 'r-' + id; render(); toast('Saved');
+    }, function (e) { btn.disabled = false; btn.textContent = 'Save'; errP.textContent = 'Could not save (' + ((e && e.code) || 'error') + '). Try again.'; });
   }
-}
-function exportJson() {
-  var data = JSON.stringify(recipes.slice().sort(function (a, b) { return a.id.localeCompare(b.id); }), null, 1) + '\n';
-  var a = h('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: 'recipes.json' });
-  document.body.append(a); a.click(); a.remove();
 }
 
 /* ---------- router ---------- */
@@ -467,15 +483,44 @@ function setNav(which) { document.querySelectorAll('[data-nav]').forEach(functio
 function render() {
   var hash = location.hash.replace(/^#/, '');
   if (hash === 'improve') return renderImprove();
-  var m = hash.match(/^r\/(.+)$/), r = m && recipes.filter(function (x) { return x.id === m[1]; })[0];
+  if (!loaded.recipes) {
+    if (loadErr) show(h('div', { class: 'empty' }, h('p', { class: 'err' }, loadErr)));
+    return;
+  }
+  root.removeAttribute('aria-busy');
+  var m = hash.match(/^r-(.+)$/), r = m && recipes.filter(function (x) { return x.id === m[1]; })[0];
   if (r) renderDetail(r); else renderList();
 }
+function busy() {
+  var ae = document.activeElement;
+  return document.getElementById('modal') || document.querySelector('.cook') || (ae && ae.tagName === 'INPUT' && ae.type === 'search');
+}
+function refresh() { if (!busy()) render(); }
 window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); var h1 = root.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } });
-fetch('data/suggestions.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : {}; }).then(function (d) { ideas = d || {}; if (base.length) render(); }, function () { /* ideas are optional */ });
-fetch('data/recipes.json', { cache: 'no-cache' }).then(function (res) {
-  if (!res.ok) throw new Error(res.status);
-  return res.json();
-}).then(function (data) { base = data; rebuild(); root.removeAttribute('aria-busy'); render(); }, function (e) {
-  show(h('div', { class: 'empty' }, h('p', { class: 'err' }, 'Could not load your recipes (' + e.message + '). Check your connection, or serve this folder over http with python3 -m http.server.'), h('button', { class: 'btn', type: 'button', onclick: function () { location.reload(); } }, 'Try again')));
-});
+var loadTimer = setTimeout(function () {
+  if (!loaded.recipes) { loadErr = 'Still connecting to your recipes. Check your connection; this page keeps trying.'; render(); }
+}, 10000);
+function fail(e) { loadErr = 'Could not load your recipes (' + ((e && e.code) || 'error') + ').'; render(); }
+function start(d) {
+  if (!d) { loadErr = 'Open this page signed in to claude.ai to see your recipes.'; render(); return; }
+  db = d;
+  db.collection('recipes').onSnapshot(function (snap) {
+    recipes = snap.docs.map(function (x) { return Object.assign({ id: x.id }, x.data()); }).filter(function (r) { return r.versions && r.versions.length; });
+    loaded.recipes = true; loadErr = ''; clearTimeout(loadTimer); refresh();
+  }, fail);
+  db.collection('ideas').onSnapshot(function (snap) {
+    ideas = {}; snap.docs.forEach(function (x) { ideas[x.id] = x.data(); });
+    loaded.ideas = true; refresh();
+  }, function () { /* ideas are optional */ });
+  db.doc('prefs/me').onSnapshot(function (snap) {
+    var d = snap.exists ? snap.data() : {};
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
+    store = { favs: Object.assign({}, d.favs), made: Object.assign({}, d.made), tried: Object.assign({}, d.tried) };
+    ui.metric = !!d.metric; loaded.prefs = true; refresh();
+  }, function () { /* prefs are optional */ });
+}
+if (window.claude && window.claude.use) {
+  window.claude.use('db').then(start, function () { start(null); });
+  window.claude.use('sample').then(function (x) { sample = x; if (sample && loaded.recipes) refresh(); }, function () {});
+} else start(null);
 })();
