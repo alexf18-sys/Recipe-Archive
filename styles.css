@@ -382,3 +382,25 @@ kbd { font: 600 12px/1 var(--sans); padding: 4px 7px; border: 1px solid var(--li
   .ingp { position: static; }
   .ing input, .sn input { display: none; }
 }
+
+/* ---------- add from a link ---------- */
+.importer { margin: 0 0 56px; padding: 28px; border-radius: var(--r-lg, 20px); background: var(--accent-soft); }
+.importer h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.importer > p.mute { margin: 6px 0 16px; }
+.impform { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.impform .searchbox { flex: 1 1 280px; }
+.impform input { width: 100%; min-height: 48px; padding: 0 18px 0 46px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: 400 16px/1 var(--sans); }
+.impform input:focus { border-color: var(--ink-2); outline: none; box-shadow: 0 0 0 4px var(--canvas); }
+.impform .btn { min-height: 48px; }
+.imports { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.imports li { display: grid; grid-template-columns: minmax(90px, 160px) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-radius: var(--r-sm, 10px); background: var(--surface); font-size: 15px; }
+.imports .host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imports .err { margin: 0; font-weight: 500; }
+.imports .ia { display: flex; gap: 6px; }
+.spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid var(--line-2); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+@media (max-width: 600px) {
+  .importer { padding: 20px; margin-bottom: 40px; }
+  .imports li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
