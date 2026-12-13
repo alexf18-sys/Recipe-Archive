@@ -2,23 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Recipe Archive</title>
 <meta name="description" content="Every recipe Claude has recommended, with every revision kept.">
+<meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#root">Skip to content</a>
 <header class="bar">
-  <a class="brand" href="#">Recipe Archive</a>
+  <a class="brand" href="#"><span class="mark" aria-hidden="true"></span>Recipe Archive</a>
   <nav class="nav" aria-label="Main">
-    <a href="#" data-nav="list">Recipes</a>
-    <a href="#improve" data-nav="improve">Improve</a>
-    <a href="#list" data-nav="shop">Shopping list <span id="shopCount" class="count"></span></a>
+    <a href="#" data-nav="list"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>Recipes</span></a>
+    <a href="#improve" data-nav="improve"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>Improve</span></a>
+    <a href="#list" data-nav="shop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Shopping list</span><span id="shopCount" class="count"></span></a>
   </nav>
 </header>
-<main id="root" class="wrap"><p class="mute">Loading recipes…</p></main>
+<main id="root" class="wrap" tabindex="-1" aria-busy="true">
+  <div class="skel" aria-label="Loading recipes"><i style="width:55%;height:56px"></i><i></i><i></i><i></i><i></i></div>
+</main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>

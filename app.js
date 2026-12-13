@@ -36,7 +36,31 @@ function h(tag, attrs) {
   return e;
 }
 function show() { root.replaceChildren.apply(root, Array.prototype.slice.call(arguments).filter(function (x) { return x != null && x !== false; })); }
-function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 3500); }
+
+/* Lucide-style icons, 24px grid, 1.75 stroke */
+var ICONS = {
+  plus: 'M12 5v14M5 12h14',
+  shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
+  play: 'M7 4.5v15l12-7.5z',
+  cart: 'M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z',
+  star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+  x: 'M6 6l12 12M18 6 6 18',
+  back: 'M15 5l-7 7 7 7',
+  link: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'
+};
+function icon(name, filled) {
+  var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('class', 'ic'); svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', ICONS[name]); path.setAttribute('fill', filled ? 'currentColor' : 'none');
+  path.setAttribute('stroke', 'currentColor'); path.setAttribute('stroke-width', '1.75'); path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+  svg.append(path); return svg;
+}
 
 /* ---------- quantities ---------- */
 function fmtQty(n) {
@@ -128,7 +152,7 @@ function copy(text) {
 }
 function showText(t) {
   var ta = h('textarea', { readonly: true, style: 'width:100%;min-height:240px' }, t);
-  modal(h('div', { class: 'sheet' }, h('h2', null, 'Copy this text'), ta, h('p', null, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Close'))));
+  modal(h('div', { class: 'sheet' }, h('h2', null, 'Copy this text'), ta, h('p', null, h('button', { class: 'btn', type: 'button', onclick: function () { closeModal(); } }, 'Close'))));
   ta.focus(); ta.select();
 }
 
@@ -165,8 +189,8 @@ function renderList() {
       h('div', null, h('h1', null, 'What Claude cooked up'),
         h('p', { class: 'mute' }, recipes.length + ' recipes, ' + revs + ' versions kept. Each one links back to the chat it came from.')),
       h('div', { class: 'acts' },
-        h('button', { class: 'btn pri', type: 'button', onclick: function () { openEditor(null); } }, 'Add a recipe'),
-        h('button', { class: 'btn', type: 'button', onclick: surprise }, 'Pick one for me'))),
+        h('button', { class: 'btn pri', type: 'button', onclick: function () { openEditor(null); } }, icon('plus'), 'Add a recipe'),
+        h('button', { class: 'btn', type: 'button', onclick: surprise }, icon('shuffle'), 'Pick one for me'))),
     hasLocal() ? h('div', { class: 'banner' }, 'You have edits saved only in this browser. ',
       h('button', { class: 'btn quiet', type: 'button', onclick: exportJson }, 'Download recipes.json'), ' and commit it to keep them everywhere.') : null,
     h('div', { class: 'layout' },
@@ -176,7 +200,7 @@ function renderList() {
         return h('button', { type: 'button', 'aria-pressed': String(ui.cat === g[0]), onclick: function () { ui.cat = g[0]; renderList(); } }, h('span', null, g[0]), h('span', { class: 'n' }, n));
       })),
       h('div', null,
-        h('div', { class: 'tools' }, search, sort),
+        h('div', { class: 'tools' }, h('div', { class: 'searchbox' }, icon('search'), search, h('kbd', { 'aria-hidden': 'true' }, '/')), sort),
         shown.length ? h('ul', { class: 'rows' }, shown.map(row)) :
           h('div', { class: 'empty' }, h('p', null, recipes.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
             ui.q || ui.cat !== 'All' ? h('button', { class: 'btn', type: 'button', onclick: function () { ui.q = ''; ui.cat = 'All'; renderList(); } }, 'Show all recipes') : null))));
@@ -187,14 +211,15 @@ function row(r) {
     h('a', { class: 't', href: '#r/' + r.id }, r.title),
     h('div', { class: 'sub' }, r.partial ? 'Summary only: ' + (r.summary || 'full card in the source chat') : ing.slice(0, 6).join(', ') + (ing.length > 6 ? ', and ' + (ing.length - 6) + ' more' : '')),
     h('div', { class: 'side' },
-      h('span', { class: 'tag' }, r.cat),
+      r.partial ? h('span', { class: 'meta' }, 'Summary') : h('span', { class: 'meta' }, ing.length + ' ingredients'),
+      totalTime(stepsOf(r, v)) ? h('span', { class: 'meta' }, icon('clock'), fmtSecs(totalTime(stepsOf(r, v)))) : null,
       n > 1 ? h('span', { class: 'tag rev' }, n + ' versions') : null,
       favBtn(r, function () { renderList(); })));
 }
 function favBtn(r, after) {
   var on = !!store.favs[r.id];
   return h('button', { class: 'star', type: 'button', 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + r.title + (on ? ' from' : ' to') + ' favorites',
-    onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, on ? '★' : '☆');
+    onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, icon('star', on));
 }
 function surprise() {
   var pool = recipes.filter(function (r) { return !r.partial; });
@@ -227,7 +252,7 @@ function renderDetail(r) {
     h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.metric), onclick: function () { ui.metric = !ui.metric; save(); renderDetail(r); } }, 'Metric')) : null;
 
   show(
-    h('a', { class: 'back', href: '#' }, 'All recipes'),
+    h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'),
     h('div', { class: 'dhead' },
       h('div', null,
         h('h1', null, r.title),
@@ -239,11 +264,11 @@ function renderDetail(r) {
           store.made[r.id] ? h('span', { class: 'tag' }, 'Cooked ' + store.made[r.id] + (store.made[r.id] === 1 ? ' time' : ' times')) : null)),
       h('div', { class: 'acts' },
         favBtn(r, function () { renderDetail(r); }),
-        full ? h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(r, v); } }, 'Start cooking') : null,
-        full ? h('button', { class: 'btn', type: 'button', onclick: function () { addToShop(r, v); } }, 'Add to shopping list') : null,
-        h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, 'Copy'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, 'Print'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, 'New version'))),
+        full ? h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), 'Start cooking') : null,
+        full ? h('button', { class: 'btn', type: 'button', onclick: function () { addToShop(r, v); } }, icon('cart'), 'Add to list') : null,
+        h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, icon('print'), 'Print'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'))),
     rail,
     h('div', { class: 'panel' },
       h('h2', null, v.label),
@@ -278,7 +303,7 @@ function ideaList(r, compact) {
       h('h3', null, it.title, tried ? h('span', { class: 'tag rev', style: 'margin-left:8px;vertical-align:middle' }, 'Tried') : null),
       compact ? null : h('p', { class: 'mute' }, it.why),
       h('p', null, it.change),
-      h('button', { class: 'btn quiet noprint', type: 'button', onclick: function () { openEditor(r, it); } }, 'Try this as a new version'));
+      h('button', { class: 'btn quiet noprint', type: 'button', onclick: function () { openEditor(r, it); } }, icon('spark'), 'Try this as a new version'));
   }));
 }
 function ideasPanel(r) {
@@ -393,8 +418,29 @@ function renderShop() {
 }
 
 /* ---------- editor ---------- */
-function modal(node) { closeModal(); document.body.append(h('div', { class: 'modal', id: 'modal', role: 'dialog', 'aria-modal': 'true' }, node)); }
-function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
+var modalReturn = null, modalGuard = null;
+function modal(node, guard) {
+  closeModal(true);
+  modalReturn = document.activeElement; modalGuard = guard || null;
+  var close = h('button', { class: 'iconbtn close', type: 'button', 'aria-label': 'Close', onclick: function () { closeModal(); } }, icon('x'));
+  node.prepend(close);
+  var m = h('div', { class: 'modal', id: 'modal', role: 'dialog', 'aria-modal': 'true', onclick: function (e) { if (e.target === m) closeModal(); } }, node);
+  document.body.append(m); document.body.classList.add('locked');
+}
+function closeModal(force) {
+  var m = document.getElementById('modal');
+  if (!m) return;
+  if (!force && modalGuard && modalGuard() && !confirm('Discard your changes?')) return;
+  m.remove(); document.body.classList.remove('locked'); modalGuard = null;
+  if (modalReturn && modalReturn.isConnected) modalReturn.focus();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.getElementById('modal')) { closeModal(); return; }
+  var t = e.target.tagName;
+  if (e.key === '/' && t !== 'INPUT' && t !== 'TEXTAREA' && t !== 'SELECT' && !document.getElementById('modal')) {
+    var s = root.querySelector('input[type=search]'); if (s) { e.preventDefault(); s.focus(); }
+  }
+});
 function openEditor(r, idea) {
   var b = r ? cur(r) : null, f = {}, errP = h('p', { class: 'err', role: 'alert' });
   function field(label, el, id) { el.id = id; f[id] = el; return h('label', { for: id }, label, el); }
@@ -412,7 +458,10 @@ function openEditor(r, idea) {
     field('Method, one step per line (Title: what to do, add "(10 min)" for a timer)', h('textarea', null, steps0.map(function (s) { return (s[0] ? s[0] + ': ' : '') + s[1]; }).join('\n')), 'e_steps'),
     field('Notes', h('textarea', { style: 'min-height:70px' }, b && b.notes ? b.notes : ''), 'e_notes'),
     errP,
-    h('div', { class: 'acts' }, h('button', { class: 'btn pri', type: 'button', onclick: submit }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Cancel'))));
+    h('div', { class: 'acts' }, h('button', { class: 'btn pri', type: 'button', onclick: submit }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: function () { closeModal(); } }, 'Cancel'))),
+    function () { return snap() !== start; });
+  function snap() { return Object.keys(f).map(function (k) { return f[k].value; }).join('\u0000'); }
+  var start = snap();
   (f.e_title || f.e_label).focus();
   function submit() {
     var label = f.e_label.value.trim();
@@ -438,7 +487,7 @@ function openEditor(r, idea) {
       while (recipes.some(function (x) { return x.id === id; })) id += '-2';
       store.local[id] = { id: id, title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] };
     }
-    save(); rebuild(); closeModal();
+    save(); rebuild(); closeModal(true);
     ui.cur = null; location.hash = 'r/' + id; render();
     toast('Saved in this browser');
   }
@@ -459,13 +508,13 @@ function render() {
   var m = hash.match(/^r\/(.+)$/), r = m && recipes.filter(function (x) { return x.id === m[1]; })[0];
   if (r) renderDetail(r); else renderList();
 }
-window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
+window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); var h1 = root.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } });
 updateShopCount();
 fetch('data/suggestions.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : {}; }).then(function (d) { ideas = d || {}; if (base.length) render(); }, function () { /* ideas are optional */ });
 fetch('data/recipes.json', { cache: 'no-cache' }).then(function (res) {
   if (!res.ok) throw new Error(res.status);
   return res.json();
-}).then(function (data) { base = data; rebuild(); render(); }, function (e) {
-  show(h('p', { class: 'err' }, 'Could not load data/recipes.json (' + e.message + '). Serve this folder over http, for example with python3 -m http.server.'));
+}).then(function (data) { base = data; rebuild(); root.removeAttribute('aria-busy'); render(); }, function (e) {
+  show(h('div', { class: 'empty' }, h('p', { class: 'err' }, 'Could not load your recipes (' + e.message + '). Check your connection, or serve this folder over http with python3 -m http.server.'), h('button', { class: 'btn', type: 'button', onclick: function () { location.reload(); } }, 'Try again')));
 });
 })();
