@@ -1,0 +1,430 @@
+(function () {
+'use strict';
+
+var root = document.getElementById('root');
+var CATS = ['Salsa & sauces', 'Soups', 'Rice & sides', 'Mains', 'Other'];
+var FR = [[0, ''], [0.125, '⅛'], [0.25, '¼'], [1 / 3, '⅓'], [0.5, '½'], [2 / 3, '⅔'], [0.75, '¾'], [1, '']];
+var UF = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
+// US unit -> [metric unit, factor]; tbsp and tsp stay as they are
+var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['ml', 946.4] };
+
+var base = [];          // recipes from data/recipes.json
+var recipes = [];       // base merged with local edits
+var store = load('ra.store', { local: {}, favs: {}, shop: [], made: {} });
+var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: load('ra.metric', false) };
+
+function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+function save() { try { localStorage.setItem('ra.store', JSON.stringify(store)); localStorage.setItem('ra.metric', JSON.stringify(ui.metric)); } catch (e) { toast('This browser is not saving changes.'); } updateShopCount(); }
+
+function h(tag, attrs) {
+  var e = document.createElement(tag), k, v, kids = Array.prototype.slice.call(arguments, 2);
+  for (k in (attrs || {})) {
+    v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  (function add(list) {
+    list.forEach(function (c) {
+      if (c == null || c === false) return;
+      if (Array.isArray(c)) add(c); else e.append(c.nodeType ? c : document.createTextNode(String(c)));
+    });
+  })(kids);
+  return e;
+}
+function show() { root.replaceChildren.apply(root, Array.prototype.slice.call(arguments).filter(function (x) { return x != null && x !== false; })); }
+function toast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('on'); }, 2400); }
+
+/* ---------- quantities ---------- */
+function fmtQty(n) {
+  if (n == null || isNaN(n)) return '';
+  if (n >= 10) return String(Math.round(n));
+  var w = Math.floor(n + 0.0001), f = n - w, best = FR[0];
+  FR.forEach(function (x) { if (Math.abs(x[0] - f) < Math.abs(best[0] - f)) best = x; });
+  if (best[0] === 1) { w += 1; best = FR[0]; }
+  if (w === 0 && !best[1]) return n < 0.1 ? '' : String(Math.round(n * 100) / 100);
+  return (w ? String(w) : '') + best[1];
+}
+function qtyUnit(t, s) {
+  if (t[0] == null) return '';
+  var q = t[0] * s, u = t[1] || '';
+  if (ui.metric && METRIC[u]) {
+    var m = METRIC[u], x = q * m[1];
+    if (m[0] === 'g' && x >= 1000) return (Math.round(x / 100) / 10) + ' kg';
+    if (m[0] === 'ml' && x >= 1000) return (Math.round(x / 100) / 10) + ' l';
+    return (x < 20 ? Math.round(x * 2) / 2 : Math.round(x / 5) * 5) + ' ' + m[0];
+  }
+  return [fmtQty(q), u].filter(Boolean).join(' ');
+}
+function keyOf(name) { return String(name).toLowerCase().replace(/\(.*?\)/g, '').split(',')[0].replace(/\s+/g, ' ').trim(); }
+function qtyVal(s) {
+  s = s.trim();
+  var m = s.match(/^(\d+)\s*([¼½¾⅓⅔⅛])$/); if (m) return +m[1] + UF[m[2]];
+  m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3];
+  m = s.match(/^(\d+)\/(\d+)$/); if (m) return m[1] / m[2];
+  if (UF[s]) return UF[s];
+  return parseFloat(s);
+}
+function parseLine(line) {
+  var t = line.trim(), m = t.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d*\.\d+|\d+\s*[¼½¾⅓⅔⅛]?|[¼½¾⅓⅔⅛])\s*(.*)$/), u;
+  if (!m) return [null, '', t];
+  u = m[2].match(/^(cups?|tbsp|tsp|oz|lbs?|g|kg|ml|l|pinch|quarts?)\b\.?\s*(.*)$/i);
+  if (u) return [qtyVal(m[1]), u[1].toLowerCase().replace(/^cups$/, 'cup').replace(/^lbs$/, 'lb').replace(/^quarts$/, 'quart'), u[2]];
+  return [qtyVal(m[1]), '', m[2]];
+}
+function lineOf(t) { return [[fmtQty(t[0]), t[1]].filter(Boolean).join(' '), t[2]].filter(Boolean).join(' '); }
+function fmtDate(s) { var d = new Date(s + 'T12:00:00'); return isNaN(d) ? (s || '') : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function fmtSecs(n) { return n >= 3600 ? (Math.round(n / 360) / 10) + ' hr' : Math.round(n / 60) + ' min'; }
+function today() { return new Date().toISOString().slice(0, 10); }
+function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'recipe'; }
+
+/* ---------- recipes ---------- */
+function getV(r, n) { return r.versions.filter(function (v) { return v.v === n; })[0]; }
+function cur(r) { return getV(r, r.current) || r.versions[r.versions.length - 1]; }
+function stepsOf(r, v) { if (v.steps && v.steps.length) return v.steps; var s = v.stepsSame && getV(r, v.stepsSame); return s ? stepsOf(r, s) : []; }
+function totalTime(steps) { return steps.reduce(function (a, s) { return a + (s[2] || 0); }, 0); }
+function rebuild() {
+  var byId = {};
+  base.forEach(function (r) { byId[r.id] = JSON.parse(JSON.stringify(r)); });
+  Object.keys(store.local).forEach(function (id) {
+    var l = store.local[id], r = byId[id];
+    if (!r) { byId[id] = JSON.parse(JSON.stringify(l)); return; }
+    var have = {}; r.versions.forEach(function (v) { have[v.v] = 1; });
+    l.versions.forEach(function (v) { if (!have[v.v]) r.versions.push(v); });
+    if (l.current > r.current) { r.current = l.current; r.updated = l.updated; r.partial = false; }
+  });
+  recipes = Object.keys(byId).map(function (k) { return byId[k]; }).filter(function (r) { return r.versions && r.versions.length; });
+}
+function hasLocal() { return Object.keys(store.local).length > 0; }
+function diffIng(a, b) {
+  var am = {}, bm = {}, out = [];
+  (a || []).forEach(function (t) { am[keyOf(t[2])] = t; });
+  (b || []).forEach(function (t) { bm[keyOf(t[2])] = t; });
+  (b || []).forEach(function (t) {
+    var o = am[keyOf(t[2])];
+    if (!o) out.push({ k: 'add', t: lineOf(t) });
+    else if (o[0] !== t[0] || o[1] !== t[1]) out.push({ k: 'chg', t: keyOf(t[2]) + ': ' + (lineOf([o[0], o[1], '']) || 'unspecified') + ' to ' + (lineOf([t[0], t[1], '']) || 'unspecified') });
+  });
+  (a || []).forEach(function (t) { if (!bm[keyOf(t[2])]) out.push({ k: 'del', t: lineOf(t) }); });
+  return out;
+}
+function recipeText(r, v, s) {
+  var L = [r.title + (v.label && v.label !== r.title ? ' (' + v.label + ')' : ''), 'Version ' + v.v + ', ' + fmtDate(v.date)];
+  if (v.servings) L.push('Serves ' + fmtQty(v.servings * s));
+  L.push('', 'Ingredients');
+  (v.ing || []).forEach(function (t) { L.push('- ' + [qtyUnit(t, s), t[2]].filter(Boolean).join(' ')); });
+  L.push('', 'Method');
+  stepsOf(r, v).forEach(function (st, i) { L.push((i + 1) + '. ' + (st[0] ? st[0] + ': ' : '') + st[1]); });
+  if (v.notes) L.push('', 'Notes: ' + v.notes);
+  if (r.src) L.push('', 'Source: ' + r.src);
+  return L.join('\n');
+}
+function copy(text) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Copied'); }, function () { showText(text); });
+  else showText(text);
+}
+function showText(t) {
+  var ta = h('textarea', { readonly: true, style: 'width:100%;min-height:240px' }, t);
+  modal(h('div', { class: 'sheet' }, h('h2', null, 'Copy this text'), ta, h('p', null, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Close'))));
+  ta.focus(); ta.select();
+}
+
+/* ---------- list ---------- */
+function haystack(r) {
+  return (r.title + ' ' + r.cat + ' ' + (r.tags || []).join(' ') + ' ' + (r.summary || '') + ' ' + r.versions.map(function (v) {
+    return v.label + ' ' + (v.ing || []).map(function (t) { return t[2]; }).join(' ');
+  }).join(' ')).toLowerCase();
+}
+function renderList() {
+  setNav('list');
+  var q = ui.q.toLowerCase().trim(), terms = q ? q.split(/\s+/) : [];
+  var groups = [['All', function () { return true; }], ['Favorites', function (r) { return store.favs[r.id]; }], ['Revised', function (r) { return r.versions.length > 1; }]]
+    .concat(CATS.map(function (c) { return [c, function (r) { return r.cat === c; }]; }));
+  var test = (groups.filter(function (g) { return g[0] === ui.cat; })[0] || groups[0])[1];
+  var shown = recipes.filter(function (r) {
+    if (!test(r)) return false;
+    var hs = haystack(r);
+    return terms.every(function (t) { return hs.indexOf(t) >= 0; });
+  });
+  shown.sort(function (a, b) {
+    if (ui.sort === 'az') return a.title.localeCompare(b.title);
+    if (ui.sort === 'rev') return b.versions.length - a.versions.length || a.title.localeCompare(b.title);
+    if (ui.sort === 'made') return (store.made[b.id] || 0) - (store.made[a.id] || 0) || a.title.localeCompare(b.title);
+    return (b.updated || '').localeCompare(a.updated || '');
+  });
+  var revs = recipes.reduce(function (a, r) { return a + r.versions.length; }, 0);
+  var search = h('input', { type: 'search', placeholder: 'Search titles, ingredients, tags', 'aria-label': 'Search recipes', value: ui.q });
+  search.addEventListener('input', function () { ui.q = search.value; var p = search.selectionStart; renderList(); var s = root.querySelector('input[type=search]'); s.focus(); s.setSelectionRange(p, p); });
+  var sort = h('select', { 'aria-label': 'Sort', onchange: function (e) { ui.sort = e.target.value; renderList(); } },
+    [['recent', 'Recently updated'], ['rev', 'Most revisions'], ['made', 'Most cooked'], ['az', 'A to Z']].map(function (o) { return h('option', { value: o[0], selected: ui.sort === o[0] }, o[1]); }));
+  show(
+    h('section', { class: 'hero' },
+      h('div', null, h('h1', null, 'What Claude cooked up'),
+        h('p', { class: 'mute' }, recipes.length + ' recipes, ' + revs + ' versions kept. Each one links back to the chat it came from.')),
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn pri', type: 'button', onclick: function () { openEditor(null); } }, 'Add a recipe'),
+        h('button', { class: 'btn', type: 'button', onclick: surprise }, 'Pick one for me'))),
+    hasLocal() ? h('div', { class: 'banner' }, 'You have edits saved only in this browser. ',
+      h('button', { class: 'btn quiet', type: 'button', onclick: exportJson }, 'Download recipes.json'), ' and commit it to keep them everywhere.') : null,
+    h('div', { class: 'layout' },
+      h('nav', { class: 'cats', 'aria-label': 'Categories' }, groups.map(function (g) {
+        var n = recipes.filter(g[1]).length;
+        if (!n && g[0] !== 'All' && g[0] !== ui.cat) return null;
+        return h('button', { type: 'button', 'aria-pressed': String(ui.cat === g[0]), onclick: function () { ui.cat = g[0]; renderList(); } }, h('span', null, g[0]), h('span', { class: 'n' }, n));
+      })),
+      h('div', null,
+        h('div', { class: 'tools' }, search, sort),
+        shown.length ? h('ul', { class: 'rows' }, shown.map(row)) :
+          h('div', { class: 'empty' }, h('p', null, recipes.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
+            ui.q || ui.cat !== 'All' ? h('button', { class: 'btn', type: 'button', onclick: function () { ui.q = ''; ui.cat = 'All'; renderList(); } }, 'Show all recipes') : null))));
+}
+function row(r) {
+  var v = cur(r), n = r.versions.length, ing = (v.ing || []).map(function (t) { return keyOf(t[2]); }).filter(Boolean);
+  return h('li', { class: 'row' },
+    h('a', { class: 't', href: '#r/' + r.id }, r.title),
+    h('div', { class: 'sub' }, r.partial ? 'Summary only: ' + (r.summary || 'full card in the source chat') : ing.slice(0, 6).join(', ') + (ing.length > 6 ? ', and ' + (ing.length - 6) + ' more' : '')),
+    h('div', { class: 'side' },
+      h('span', { class: 'tag' }, r.cat),
+      n > 1 ? h('span', { class: 'tag rev' }, n + ' versions') : null,
+      favBtn(r, function () { renderList(); })));
+}
+function favBtn(r, after) {
+  var on = !!store.favs[r.id];
+  return h('button', { class: 'star', type: 'button', 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + r.title + (on ? ' from' : ' to') + ' favorites',
+    onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, on ? '★' : '☆');
+}
+function surprise() {
+  var pool = recipes.filter(function (r) { return !r.partial; });
+  if (pool.length) location.hash = 'r/' + pool[Math.floor(Math.random() * pool.length)].id;
+}
+
+/* ---------- detail ---------- */
+function renderDetail(r) {
+  setNav('list');
+  if (ui.cur !== r.id) { ui.cur = r.id; ui.ver = r.current; ui.cmp = undefined; ui.scale = 1; }
+  var v = getV(r, ui.ver) || cur(r), prev = getV(r, v.v - 1);
+  var cmpN = ui.cmp === undefined ? (prev ? prev.v : 0) : ui.cmp, cv = cmpN ? getV(r, cmpN) : null;
+  var steps = stepsOf(r, v), diff = cv && v.ing && cv.ing && cv.ing.length ? diffIng(cv.ing, v.ing) : null;
+  var full = v.ing && v.ing.length, time = totalTime(steps);
+
+  var rail = r.versions.length > 1 ? h('div', { class: 'rail', role: 'group', 'aria-label': 'Versions' }, r.versions.slice().sort(function (a, b) { return a.v - b.v; }).map(function (x) {
+    return h('button', { class: 'ver', type: 'button', 'aria-pressed': String(x.v === v.v), onclick: function () { ui.ver = x.v; ui.cmp = undefined; renderDetail(r); } },
+      h('b', null, 'Version ' + x.v + (x.v === r.current ? ', latest' : '')), h('span', null, x.label), h('span', null, fmtDate(x.date)));
+  })) : null;
+
+  var cmpSel = h('select', { id: 'cmp', onchange: function (e) { ui.cmp = +e.target.value; renderDetail(r); } },
+    h('option', { value: 0, selected: !cmpN }, 'Nothing'),
+    r.versions.filter(function (x) { return x.v !== v.v; }).map(function (x) { return h('option', { value: x.v, selected: x.v === cmpN }, 'Version ' + x.v + ': ' + x.label); }));
+
+  var custom = h('input', { type: 'number', min: '0.25', step: '0.25', value: ui.scale, 'aria-label': 'Batch multiplier',
+    onchange: function (e) { var n = +e.target.value; if (n > 0) { ui.scale = n; renderDetail(r); } } });
+  var ctrl = full ? h('div', { class: 'ctrl' },
+    [0.5, 1, 2, 3].map(function (s) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.scale === s), onclick: function () { ui.scale = s; renderDetail(r); } }, s === 0.5 ? '½×' : s + '×'); }),
+    custom,
+    h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.metric), onclick: function () { ui.metric = !ui.metric; save(); renderDetail(r); } }, 'Metric')) : null;
+
+  show(
+    h('a', { class: 'back', href: '#' }, 'All recipes'),
+    h('div', { class: 'dhead' },
+      h('div', null,
+        h('h1', null, r.title),
+        h('div', { class: 'facts' },
+          h('span', { class: 'tag' }, r.cat),
+          (r.tags || []).map(function (t) { return h('span', { class: 'tag' }, t); }),
+          v.servings ? h('span', { class: 'tag' }, 'Serves ' + fmtQty(v.servings * ui.scale)) : null,
+          time ? h('span', { class: 'tag' }, 'Timed steps: ' + fmtSecs(time)) : null,
+          store.made[r.id] ? h('span', { class: 'tag' }, 'Cooked ' + store.made[r.id] + (store.made[r.id] === 1 ? ' time' : ' times')) : null)),
+      h('div', { class: 'acts' },
+        favBtn(r, function () { renderDetail(r); }),
+        full ? h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(r, v); } }, 'Start cooking') : null,
+        full ? h('button', { class: 'btn', type: 'button', onclick: function () { addToShop(r, v); } }, 'Add to shopping list') : null,
+        h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, 'Copy'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, 'Print'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, 'New version'))),
+    rail,
+    h('div', { class: 'panel' },
+      h('h2', null, v.label),
+      h('div', { class: 'mute' }, 'Version ' + v.v + ', ' + fmtDate(v.date),
+        r.src && /^https:\/\//.test(r.src) ? [' · ', h('a', { href: r.src, target: '_blank', rel: 'noopener' }, 'Open the source chat')] : null),
+      v.changes ? h('p', { style: 'margin:10px 0 0' }, v.changes) : null,
+      r.versions.length > 1 ? h('div', { class: 'ctrl noprint', style: 'margin:12px 0 0' }, h('label', { for: 'cmp', class: 'mute' }, 'Compare with'), cmpSel) : null,
+      diff ? (diff.length ? h('ul', { class: 'diff noprint' }, diff.map(function (d) {
+        return h('li', { class: d.k }, h('span', { class: 'k' }, d.k === 'add' ? 'Added' : d.k === 'del' ? 'Removed' : 'Changed'), d.t);
+      })) : h('p', { class: 'mute noprint' }, 'Same ingredients and amounts.')) : null),
+    !full ? h('div', { class: 'banner' }, h('b', null, 'Summary only. '), r.summary || '', ' The full recipe is in the source chat. Add it here with New version.') : null,
+    full ? h('div', { class: 'cols' },
+      h('section', { class: 'panel' }, h('h2', null, 'Ingredients'), ctrl,
+        h('ul', { class: 'ing' }, v.ing.map(function (t, i) {
+          var id = 'i' + i;
+          return h('li', null, h('label', { for: id }, h('input', { type: 'checkbox', id: id }), h('span', null, h('b', null, qtyUnit(t, ui.scale)), ' ', t[2])));
+        }))),
+      h('section', { class: 'panel' }, h('h2', null, 'Method'), h('ol', { class: 'steps' }, steps.map(function (s) {
+        return h('li', null, h('div', null, s[0] ? h('b', null, s[0]) : null, h('div', null, s[1]), s[2] ? timerBtn(s) : null));
+      })))) : null,
+    v.notes ? h('section', { class: 'panel' }, h('h2', null, 'Notes'), h('p', { style: 'margin:0' }, v.notes)) : null);
+}
+
+/* ---------- timers ---------- */
+var timers = {};
+function timerBtn(s) {
+  var key = s[1], b = h('button', { class: 'btn quiet timer', type: 'button' });
+  function paint() {
+    var t = timers[key];
+    if (!t) { b.textContent = 'Start ' + fmtSecs(s[2]) + ' timer'; return; }
+    var left = Math.max(0, Math.round((t.end - Date.now()) / 1000));
+    b.textContent = left ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left, tap to stop' : 'Done';
+    if (left && b.isConnected) setTimeout(paint, 1000);
+  }
+  b.addEventListener('click', function () {
+    if (timers[key]) { clearTimeout(timers[key].id); delete timers[key]; paint(); return; }
+    timers[key] = { end: Date.now() + s[2] * 1000, id: setTimeout(function () { ding(s[0] || 'Timer'); delete timers[key]; }, s[2] * 1000) };
+    paint();
+  });
+  paint();
+  return b;
+}
+function ding(label) {
+  toast(label + ': time is up');
+  try {
+    var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(); o.stop(a.currentTime + 0.6);
+  } catch (e) { /* sound is optional */ }
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+}
+
+/* ---------- cook mode ---------- */
+function cookMode(r, v) {
+  var steps = stepsOf(r, v), i = 0, lock = null, el;
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {});
+  function close() { if (lock) lock.release(); el.remove(); document.removeEventListener('keydown', key); }
+  function key(e) { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close(); }
+  function go(d) { i = Math.min(steps.length - 1, Math.max(0, i + d)); paint(); }
+  function paint() {
+    var s = steps[i], last = i === steps.length - 1;
+    el.replaceChildren(h('div', { style: 'display:contents' },
+      h('header', null, h('b', null, r.title), h('button', { class: 'btn', type: 'button', onclick: close }, 'Exit')),
+      h('div', { class: 'stage' },
+        h('div', { class: 'num' }, (i + 1) + ' of ' + steps.length),
+        s[0] ? h('h2', { style: 'font-size:28px;margin-top:12px' }, s[0]) : null,
+        h('div', { class: 'txt' }, s[1]),
+        s[2] ? h('div', { style: 'margin-top:20px' }, timerBtn(s)) : null),
+      h('footer', null,
+        h('button', { class: 'btn', type: 'button', disabled: i === 0, onclick: function () { go(-1); } }, 'Previous'),
+        last ? h('button', { class: 'btn pri', type: 'button', onclick: function () { store.made[r.id] = (store.made[r.id] || 0) + 1; save(); close(); renderDetail(r); toast('Marked as cooked'); } }, 'Finish')
+          : h('button', { class: 'btn pri', type: 'button', onclick: function () { go(1); } }, 'Next step'))));
+  }
+  el = h('div', { class: 'cook', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Cooking ' + r.title });
+  document.body.append(el);
+  document.addEventListener('keydown', key);
+  paint();
+}
+
+/* ---------- shopping list ---------- */
+function addToShop(r, v) {
+  v.ing.forEach(function (t) { store.shop.push({ q: t[0] == null ? null : t[0] * ui.scale, u: t[1] || '', n: t[2], from: r.title, done: false }); });
+  save(); toast(v.ing.length + ' items added to your shopping list');
+}
+function shopGroups() {
+  var g = {}, order = [];
+  store.shop.forEach(function (it, idx) {
+    var k = keyOf(it.n) + '|' + it.u;
+    if (!g[k]) { g[k] = { n: keyOf(it.n), u: it.u, q: 0, hasQ: false, from: [], idx: [], done: true }; order.push(k); }
+    var x = g[k];
+    if (it.q != null) { x.q += it.q; x.hasQ = true; }
+    if (x.from.indexOf(it.from) < 0) x.from.push(it.from);
+    x.idx.push(idx); x.done = x.done && it.done;
+  });
+  return order.map(function (k) { return g[k]; });
+}
+function renderShop() {
+  setNav('shop');
+  var groups = shopGroups();
+  function text() { return groups.filter(function (x) { return !x.done; }).map(function (x) { return '- ' + [x.hasQ ? qtyUnit([x.q, x.u]) : '', x.n].filter(Boolean).join(' '); }).join('\n'); }
+  show(
+    h('section', { class: 'hero' }, h('div', null, h('h1', null, 'Shopping list'), h('p', { class: 'mute' }, groups.length ? 'Same ingredients from different recipes are combined.' : '')),
+      groups.length ? h('div', { class: 'acts' },
+        h('button', { class: 'btn', type: 'button', onclick: function () { copy(text()); } }, 'Copy list'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { store.shop = store.shop.filter(function (x) { return !x.done; }); save(); renderShop(); } }, 'Remove checked'),
+        h('button', { class: 'btn', type: 'button', onclick: function () { if (confirm('Clear the whole shopping list?')) { store.shop = []; save(); renderShop(); } } }, 'Clear list')) : null),
+    groups.length ? h('section', { class: 'panel' }, h('ul', { class: 'ing shop' }, groups.map(function (x, i) {
+      var id = 's' + i, cb = h('input', { type: 'checkbox', id: id, checked: x.done, onchange: function () {
+        x.idx.forEach(function (j) { store.shop[j].done = cb.checked; }); save();
+      } });
+      return h('li', null, h('label', { for: id }, cb, h('span', null, h('b', null, x.hasQ ? qtyUnit([x.q, x.u], 1) : ''), ' ', x.n, h('div', { class: 'from' }, x.from.join(', ')))));
+    }))) : h('div', { class: 'empty' }, h('p', null, 'Your list is empty. Open a recipe and choose Add to shopping list.'), h('a', { class: 'btn', href: '#' }, 'Browse recipes')));
+}
+
+/* ---------- editor ---------- */
+function modal(node) { closeModal(); document.body.append(h('div', { class: 'modal', id: 'modal', role: 'dialog', 'aria-modal': 'true' }, node)); }
+function closeModal() { var m = document.getElementById('modal'); if (m) m.remove(); }
+function openEditor(r) {
+  var b = r ? cur(r) : null, f = {}, errP = h('p', { class: 'err', role: 'alert' });
+  function field(label, el, id) { el.id = id; f[id] = el; return h('label', { for: id }, label, el); }
+  var steps0 = b ? stepsOf(r, b) : [];
+  modal(h('div', { class: 'sheet' },
+    h('h2', { style: 'margin-bottom:14px' }, r ? 'New version of ' + r.title : 'Add a recipe'),
+    r ? null : field('Title', h('input', { type: 'text' }), 'e_title'),
+    r ? null : field('Category', h('select', null, CATS.map(function (c) { return h('option', { value: c }, c); })), 'e_cat'),
+    r ? null : field('Source chat link (optional)', h('input', { type: 'url', placeholder: 'https://claude.ai/chat/…' }), 'e_src'),
+    field('Version name', h('input', { type: 'text', value: b ? b.label : '' }), 'e_label'),
+    field(r ? 'What changed' : 'About this version', h('textarea', { style: 'min-height:70px' }), 'e_changes'),
+    field('Servings', h('input', { type: 'number', min: '0', step: 'any', value: b && b.servings ? b.servings : '' }), 'e_serv'),
+    field('Ingredients, one per line (for example: 1 cup coconut milk)', h('textarea', null, b && b.ing ? b.ing.map(lineOf).join('\n') : ''), 'e_ing'),
+    field('Method, one step per line (Title: what to do, add "(10 min)" for a timer)', h('textarea', null, steps0.map(function (s) { return (s[0] ? s[0] + ': ' : '') + s[1]; }).join('\n')), 'e_steps'),
+    field('Notes', h('textarea', { style: 'min-height:70px' }, b && b.notes ? b.notes : ''), 'e_notes'),
+    errP,
+    h('div', { class: 'acts' }, h('button', { class: 'btn pri', type: 'button', onclick: submit }, 'Save'), h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Cancel'))));
+  (f.e_title || f.e_label).focus();
+  function submit() {
+    var label = f.e_label.value.trim();
+    if (!r && !f.e_title.value.trim()) { errP.textContent = 'Give the recipe a title.'; return; }
+    if (!label) { errP.textContent = 'Give this version a name.'; return; }
+    var ing = f.e_ing.value.split('\n').filter(function (l) { return l.trim(); }).map(parseLine);
+    var st = f.e_steps.value.split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
+      var m = l.match(/^(.{1,40}?):\s+(.*)$/), t = m ? m[1] : '', x = m ? m[2] : l.trim(), tm = x.match(/(\d+)\s*(min|minutes|hr|hours?)\b/i);
+      return [t, x, tm ? +tm[1] * (/^h/i.test(tm[2]) ? 3600 : 60) : 0];
+    });
+    var ver = { v: r ? Math.max.apply(null, r.versions.map(function (x) { return x.v; })) + 1 : 1, label: label, date: today(), changes: f.e_changes.value.trim(),
+      servings: f.e_serv.value ? +f.e_serv.value : null, ing: ing, steps: st, notes: f.e_notes.value.trim() };
+    var id;
+    if (r) {
+      id = r.id;
+      var l = store.local[id] || { id: id, versions: [] };
+      l.versions.push(ver); l.current = ver.v; l.updated = today();
+      store.local[id] = l;
+    } else {
+      var src = f.e_src.value.trim();
+      id = slug(f.e_title.value);
+      while (recipes.some(function (x) { return x.id === id; })) id += '-2';
+      store.local[id] = { id: id, title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] };
+    }
+    save(); rebuild(); closeModal();
+    ui.cur = null; location.hash = 'r/' + id; render();
+    toast('Saved in this browser');
+  }
+}
+function exportJson() {
+  var data = JSON.stringify(recipes.slice().sort(function (a, b) { return a.id.localeCompare(b.id); }), null, 1) + '\n';
+  var a = h('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/json' })), download: 'recipes.json' });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- router ---------- */
+function setNav(which) { document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav === which) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function updateShopCount() { var n = store.shop.filter(function (x) { return !x.done; }).length; document.getElementById('shopCount').textContent = n ? n : ''; }
+function render() {
+  var hash = location.hash.replace(/^#/, '');
+  if (hash === 'list') return renderShop();
+  var m = hash.match(/^r\/(.+)$/), r = m && recipes.filter(function (x) { return x.id === m[1]; })[0];
+  if (r) renderDetail(r); else renderList();
+}
+window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); });
+updateShopCount();
+fetch('data/recipes.json', { cache: 'no-cache' }).then(function (res) {
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}).then(function (data) { base = data; rebuild(); render(); }, function (e) {
+  show(h('p', { class: 'err' }, 'Could not load data/recipes.json (' + e.message + '). Serve this folder over http, for example with python3 -m http.server.'));
+});
+})();

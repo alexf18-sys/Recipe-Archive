@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recipe Archive</title>
+<meta name="description" content="Every recipe Claude has recommended, with every revision kept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#">Recipe Archive</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#" data-nav="list">Recipes</a>
+    <a href="#list" data-nav="shop">Shopping list <span id="shopCount" class="count"></span></a>
+  </nav>
+</header>
+<main id="root" class="wrap"><p class="mute">Loading recipes…</p></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

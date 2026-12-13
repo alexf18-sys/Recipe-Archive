@@ -1,0 +1,2399 @@
+[
+ {
+  "cat": "Mains",
+  "current": 1,
+  "partial": true,
+  "src": "https://claude.ai/chat/51de4e03-4f31-4490-8957-941387c51715",
+  "srcTitle": "",
+  "summary": "Made with one block of feta and two 10 oz containers of cherry tomatoes, baked with the lid off the whole time. Gives a chunky, rustic sauce that you finish with hot pasta and starchy pasta water. The full card is in the chicken soup chat.",
+  "tags": [
+   "pasta",
+   "feta",
+   "tomato"
+  ],
+  "title": "Baked feta pasta",
+  "updated": "2026-07-06",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-07-06",
+    "ing": [],
+    "label": "Baked feta pasta",
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "baked-feta-pasta"
+ },
+ {
+  "cat": "Soups",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/33f43e09-a8c9-4990-aa2c-8745f51a3be1",
+  "srcTitle": "",
+  "tags": [
+   "beef",
+   "barley",
+   "Manischewitz"
+  ],
+  "title": "Beef soup with Manischewitz mix",
+  "updated": "2026-10-04",
+  "versions": [
+   {
+    "changes": "First version, stovetop, built on the Vegetable with Mushrooms soup mix.",
+    "date": "2026-10-04",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "beef chuck, 3/4 inch cubes, patted dry"
+     ],
+     [
+      2,
+      "tbsp",
+      "olive or canola oil"
+     ],
+     [
+      1,
+      "",
+      "yellow onion, diced"
+     ],
+     [
+      2,
+      "",
+      "carrots, diced"
+     ],
+     [
+      8,
+      "oz",
+      "cremini mushrooms, sliced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tbsp",
+      "tomato paste"
+     ],
+     [
+      4,
+      "cup",
+      "low-sodium beef broth"
+     ],
+     [
+      4,
+      "cup",
+      "water"
+     ],
+     [
+      6,
+      "oz",
+      "Manischewitz Vegetable with Mushrooms Soup Mix (seasoning packet set aside)"
+     ],
+     [
+      2,
+      "",
+      "bay leaves"
+     ],
+     [
+      1,
+      "tsp",
+      "dried thyme"
+     ],
+     [
+      1,
+      "tbsp",
+      "Worcestershire sauce"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      1,
+      "tbsp",
+      "red wine vinegar or lemon juice"
+     ],
+     [
+      2,
+      "tbsp",
+      "fresh parsley"
+     ]
+    ],
+    "label": "Hearty Beef and Mushroom Barley-Bean Soup",
+    "notes": "The mix is low sodium; season at the end. Thickens overnight.",
+    "servings": 6,
+    "steps": [
+     [
+      "Sear the beef",
+      "Season and brown the chuck in two batches. Set aside.",
+      480
+     ],
+     [
+      "Build the base",
+      "Cook onion and carrot, then mushrooms until browned, then garlic and tomato paste.",
+      660
+     ],
+     [
+      "Deglaze",
+      "Add a splash of broth and scrape up the browned bits.",
+      0
+     ],
+     [
+      "Add everything but the packet",
+      "Add remaining broth, water, the mix, beef, bay, thyme and Worcestershire. Bring to a boil.",
+      0
+     ],
+     [
+      "Simmer low and slow",
+      "Cover and simmer about 2 hours until the beef is tender.",
+      6000
+     ],
+     [
+      "Add the seasoning packet",
+      "Stir in the packet and cook uncovered for the last 10 minutes.",
+      600
+     ],
+     [
+      "Finish",
+      "Remove bay leaves, stir in vinegar, adjust salt, top with parsley.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Bone-in short ribs plus chuck, porcini and red wine, oven braise at 325F, and the mix's egg noodles held back until the end.",
+    "date": "2026-10-04",
+    "ing": [
+     [
+      2,
+      "lb",
+      "bone-in beef short ribs"
+     ],
+     [
+      1,
+      "lb",
+      "beef chuck, 1 inch cubes"
+     ],
+     [
+      3,
+      "tbsp",
+      "olive or canola oil"
+     ],
+     [
+      0.5,
+      "oz",
+      "dried porcini mushrooms"
+     ],
+     [
+      1,
+      "cup",
+      "hot water for soaking the porcini"
+     ],
+     [
+      1,
+      "",
+      "large yellow onion, diced"
+     ],
+     [
+      2,
+      "",
+      "carrots, diced"
+     ],
+     [
+      2,
+      "",
+      "celery stalks, diced"
+     ],
+     [
+      1,
+      "",
+      "parsnip, diced"
+     ],
+     [
+      8,
+      "oz",
+      "cremini mushrooms, sliced"
+     ],
+     [
+      5,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      3,
+      "tbsp",
+      "tomato paste"
+     ],
+     [
+      1,
+      "cup",
+      "dry red wine"
+     ],
+     [
+      4,
+      "cup",
+      "low-sodium beef broth"
+     ],
+     [
+      2,
+      "cup",
+      "water"
+     ],
+     [
+      6,
+      "oz",
+      "Manischewitz Vegetable with Mushrooms Soup Mix (noodles picked out, packet set aside)"
+     ],
+     [
+      2,
+      "",
+      "bay leaves"
+     ],
+     [
+      1,
+      "tsp",
+      "dried thyme"
+     ],
+     [
+      1,
+      "tsp",
+      "smoked paprika"
+     ],
+     [
+      1,
+      "tbsp",
+      "soy sauce"
+     ],
+     [
+      1.5,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.75,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      1,
+      "tbsp",
+      "red wine vinegar"
+     ],
+     [
+      3,
+      "tbsp",
+      "fresh parsley"
+     ]
+    ],
+    "label": "Braised Short Rib and Porcini Beef Soup",
+    "notes": "Check at 1 hour 45 minutes. Contains egg, wheat and soy; not pareve with beef. Freezes 3 months.",
+    "servings": 6,
+    "steps": [
+     [
+      "Prep and preheat",
+      "Heat oven to 325F. Soak porcini 15 minutes, chop, strain the liquid. Sort the beans and peas and pick out the egg noodles.",
+      900
+     ],
+     [
+      "Sear the beef hard",
+      "Brown the short ribs and chuck in a Dutch oven. Set aside.",
+      600
+     ],
+     [
+      "Brown the vegetables",
+      "Cook onion, carrot, celery and parsnip, then cremini and porcini until browned.",
+      660
+     ],
+     [
+      "Toast the paste and deglaze",
+      "Cook garlic, tomato paste and paprika 2 minutes, add wine and reduce by half.",
+      360
+     ],
+     [
+      "Assemble and braise",
+      "Add broth, water, porcini liquid, beans, peas, barley, bay, thyme, soy and beef. Cover and braise in the oven until the short rib pulls from the bone.",
+      7200
+     ],
+     [
+      "Shred the short ribs",
+      "Remove bones and fat, shred the meat and return it to the pot.",
+      0
+     ],
+     [
+      "Add noodles and packet",
+      "Stir in the reserved noodles and seasoning packet and simmer until tender.",
+      660
+     ],
+     [
+      "Finish",
+      "Remove bay leaves, add vinegar, adjust salt and pepper, top with parsley.",
+      0
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "beef-mushroom-soup"
+ },
+ {
+  "cat": "Mains",
+  "current": 1,
+  "partial": true,
+  "src": "https://claude.ai/chat/d11fab80-d014-4575-9f75-b7895bbf6c78",
+  "srcTitle": "",
+  "summary": "Based on a Tastes Better From Scratch recipe.",
+  "tags": [
+   "beef",
+   "gravy"
+  ],
+  "title": "Braised chuck roast gravy",
+  "updated": "2026-11-23",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-11-23",
+    "ing": [],
+    "label": "Braised chuck roast gravy",
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "braised-chuck-roast-gravy"
+ },
+ {
+  "cat": "Other",
+  "current": 2,
+  "partial": true,
+  "src": "https://claude.ai/chat/033314a7-991c-43d9-8409-b74e138b708f",
+  "srcTitle": "",
+  "summary": "Includes a variation with 1/4 cup cream cheese in the icing. The original card is in an earlier chat I have not found.",
+  "tags": [
+   "cake",
+   "dessert"
+  ],
+  "title": "Cake with fudge icing",
+  "updated": "2026-12-03",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-12-03",
+    "ing": [],
+    "label": "Fudge icing",
+    "steps": [],
+    "v": 1
+   },
+   {
+    "changes": "Adds 1/4 cup cream cheese.",
+    "date": "2026-12-03",
+    "ing": [],
+    "label": "Fudge icing with cream cheese",
+    "steps": [],
+    "v": 2
+   }
+  ],
+  "id": "cake-fudge-icing"
+ },
+ {
+  "cat": "Mains",
+  "current": 1,
+  "partial": true,
+  "src": "https://claude.ai/chat/3367c6ec-eef1-4f83-8426-ff516ea57f0e",
+  "srcTitle": "",
+  "summary": "Dairy-free version.",
+  "tags": [
+   "chicken",
+   "dairy-free"
+  ],
+  "title": "Chicken shawarma bowls with dill rice",
+  "updated": "2026-09-13",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-09-13",
+    "ing": [],
+    "label": "Chicken shawarma bowls",
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "chicken-shawarma-bowls"
+ },
+ {
+  "cat": "Soups",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/51de4e03-4f31-4490-8957-941387c51715",
+  "srcTitle": "",
+  "summary": "The same chat has more revisions (ingredient upgrades, a baked feta pasta).",
+  "tags": [
+   "chicken",
+   "broth",
+   "Ragusea"
+  ],
+  "title": "Chicken soup",
+  "updated": "2026-07-06",
+  "versions": [
+   {
+    "changes": "Whole-bird gentle poach, pull the meat early, simmer bones. Quantities are sensible defaults, not verified against the video.",
+    "date": "2026-07-06",
+    "ing": [
+     [
+      1,
+      "",
+      "whole chicken (about 4 lb), giblets removed"
+     ],
+     [
+      3,
+      "quart",
+      "cold water, just enough to cover"
+     ],
+     [
+      1,
+      "",
+      "large onion, halved"
+     ],
+     [
+      3,
+      "",
+      "carrots (1 for broth, 2 sliced for the soup)"
+     ],
+     [
+      3,
+      "",
+      "celery stalks (1 for broth, 2 sliced)"
+     ],
+     [
+      2,
+      "",
+      "garlic cloves, smashed"
+     ],
+     [
+      1,
+      "",
+      "bay leaf"
+     ],
+     [
+      2,
+      "tsp",
+      "salt, plus more at the end"
+     ],
+     [
+      1.5,
+      "cup",
+      "egg noodles or rice (optional)"
+     ],
+     [
+      0.25,
+      "cup",
+      "chopped fresh dill and/or parsley"
+     ],
+     [
+      1,
+      "",
+      "lemon, juiced"
+     ]
+    ],
+    "label": "Chicken Soup 101 (Adam Ragusea method)",
+    "notes": "Never hard-boil. Chilled, it should set like Jell-O.",
+    "servings": 6,
+    "steps": [
+     [
+      "Cover with water",
+      "Put the chicken in a 7 to 8 qt pot with just enough cold water to cover. Bring to a bare simmer.",
+      900
+     ],
+     [
+      "Skim, add aromatics",
+      "Skim foam. Add onion, rough-chopped carrot and celery, garlic, bay and salt. Keep at a lazy simmer.",
+      0
+     ],
+     [
+      "Poach",
+      "Simmer until the breast hits about 155F. Pull the chicken out to cool.",
+      2700
+     ],
+     [
+      "Pull the meat",
+      "Strip the meat and set aside; return carcass, bones and skin to the pot.",
+      0
+     ],
+     [
+      "Simmer the bones",
+      "Simmer 1.5 to 2 more hours.",
+      6300
+     ],
+     [
+      "Strain",
+      "Strain through a colander or fine mesh. Discard solids.",
+      0
+     ],
+     [
+      "Cook the vegetables",
+      "Bring broth to a simmer and cook sliced carrots and celery until just tender.",
+      600
+     ],
+     [
+      "Noodles and chicken",
+      "Add noodles, cook through, stir in the shredded chicken.",
+      480
+     ],
+     [
+      "Season and finish",
+      "Salt aggressively, brighten with lemon, finish with dill or parsley.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Seared parts, extra wings for gelatin, charred onion, ginger, MSG or fish sauce, and a final reduction.",
+    "date": "2026-07-06",
+    "ing": [
+     [
+      1,
+      "",
+      "whole chicken (about 4 lb), cut into parts"
+     ],
+     [
+      1,
+      "lb",
+      "chicken wings (or 3 to 4 chicken feet)"
+     ],
+     [
+      1,
+      "tbsp",
+      "neutral oil"
+     ],
+     [
+      3,
+      "quart",
+      "cold water, just enough to cover"
+     ],
+     [
+      1,
+      "",
+      "large onion, halved and charred cut-side down"
+     ],
+     [
+      4,
+      "",
+      "carrots (2 for broth, 2 sliced)"
+     ],
+     [
+      4,
+      "",
+      "celery stalks (2 for broth, 2 sliced)"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, smashed"
+     ],
+     [
+      1,
+      "",
+      "thumb of ginger, sliced"
+     ],
+     [
+      2,
+      "",
+      "bay leaves"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black peppercorns"
+     ],
+     [
+      2,
+      "tsp",
+      "salt, plus more to taste"
+     ],
+     [
+      0.5,
+      "tsp",
+      "MSG (or 1 tbsp fish sauce at the end)"
+     ],
+     [
+      1.5,
+      "cup",
+      "egg noodles or rice (optional)"
+     ],
+     [
+      0.25,
+      "cup",
+      "chopped fresh dill and/or parsley"
+     ],
+     [
+      1,
+      "",
+      "lemon, juiced"
+     ]
+    ],
+    "label": "Chicken Soup 201: Seared and reduced",
+    "notes": "Follow-up in the chat suggests dried shiitake and a Parmesan rind in the simmer as the two best add-ins.",
+    "servings": 6,
+    "steps": [
+     [
+      "Sear the chicken",
+      "Sear the parts skin-side down in batches until deeply golden.",
+      600
+     ],
+     [
+      "Char the onion",
+      "Char the onion cut-side down in a dry skillet or under the broiler.",
+      300
+     ],
+     [
+      "Deglaze and cover",
+      "Return chicken to the pot with the wings and water; scrape up the fond. Bring to a bare simmer.",
+      900
+     ],
+     [
+      "Skim and add aromatics",
+      "Skim, then add charred onion, broth vegetables, garlic, ginger, bay, peppercorns and salt.",
+      0
+     ],
+     [
+      "Poach, pull the meat",
+      "Simmer until breasts hit about 155F, pull and shred the meat, return bones and skin.",
+      2100
+     ],
+     [
+      "Long simmer",
+      "Simmer the bones and wings 2 more hours.",
+      7200
+     ],
+     [
+      "Strain and reduce",
+      "Strain, then boil the broth down by about 20 percent.",
+      1200
+     ],
+     [
+      "Build the soup",
+      "Simmer sliced carrots and celery, then noodles.",
+      600
+     ],
+     [
+      "Finish",
+      "Stir in shredded chicken, season, add MSG, lemon, herbs and black pepper.",
+      0
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "chicken-soup"
+ },
+ {
+  "cat": "Rice & sides",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/c6a6bfa1-13e7-4857-9cb7-c1e5eb4ab2fb",
+  "srcTitle": "",
+  "tags": [
+   "rice",
+   "burritos",
+   "Chipotle-style"
+  ],
+  "title": "Cilantro lime rice for burritos",
+  "updated": "2026-08-16",
+  "versions": [
+   {
+    "changes": "Start at the low end of lime and salt, then adjust to taste.",
+    "date": "2026-08-16",
+    "ing": [
+     [
+      0.5,
+      "cup",
+      "lime juice (up to 3/4 cup, about 3 to 4 limes)"
+     ],
+     [
+      0.75,
+      "cup",
+      "chopped cilantro (up to 1 cup)"
+     ],
+     [
+      2,
+      "tsp",
+      "salt (up to 3 tsp)"
+     ],
+     [
+      2,
+      "tbsp",
+      "oil or butter (up to 3 tbsp)"
+     ]
+    ],
+    "label": "Seasoning for 4 cups dry rice (about 12 cups cooked)",
+    "notes": "Extras suggested: lime zest, sauteed garlic, cooking the rice in broth, and a pinch of sugar to balance the acid.",
+    "servings": null,
+    "steps": [
+     [
+      "Mix into warm rice",
+      "Stir lime juice, cilantro, salt and fat into the rice straight from the cooker.",
+      0
+     ],
+     [
+      "Fluff",
+      "Fluff with a fork rather than stirring to avoid gumminess.",
+      0
+     ],
+     [
+      "Finish",
+      "Reserve a little fresh cilantro to fold in just before serving.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "cilantro-lime-rice"
+ },
+ {
+  "cat": "Rice & sides",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/9f8a9b5e-810d-481b-b7e9-bc157cd67d47",
+  "srcTitle": "",
+  "tags": [
+   "coconut",
+   "rice"
+  ],
+  "title": "Coconut rice",
+  "updated": "2026-10-28",
+  "versions": [
+   {
+    "changes": "First version, from 4 cups of cooked rice.",
+    "date": "2026-10-28",
+    "ing": [
+     [
+      4,
+      "cup",
+      "cooked rice (day-old jasmine works best)"
+     ],
+     [
+      1,
+      "cup",
+      "full-fat coconut milk, well shaken"
+     ],
+     [
+      0.25,
+      "cup",
+      "water"
+     ],
+     [
+      1,
+      "tbsp",
+      "coconut oil"
+     ],
+     [
+      1,
+      "tbsp",
+      "granulated sugar"
+     ],
+     [
+      0.5,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.25,
+      "cup",
+      "unsweetened shredded coconut, toasted"
+     ],
+     [
+      2,
+      "",
+      "scallions, thinly sliced"
+     ],
+     [
+      1,
+      "tbsp",
+      "lime juice"
+     ]
+    ],
+    "label": "Easy Coconut Rice",
+    "notes": "Fresh rice can turn mushy, so use a little less water. Keeps 3 days.",
+    "servings": 4,
+    "steps": [
+     [
+      "Break up the rice",
+      "Break up any clumps in the rice so it heats evenly.",
+      0
+     ],
+     [
+      "Toast the coconut",
+      "Toast the shredded coconut in a dry skillet over medium heat until golden. Set aside.",
+      180
+     ],
+     [
+      "Warm the coconut liquid",
+      "Melt the oil in a large skillet. Add coconut milk, water, sugar and salt. Stir until steaming.",
+      120
+     ],
+     [
+      "Simmer the rice",
+      "Add the rice, reduce heat to low, cover and cook until most liquid is absorbed.",
+      300
+     ],
+     [
+      "Rest and fluff",
+      "Turn off the heat, keep covered, then fluff with a fork.",
+      300
+     ],
+     [
+      "Finish",
+      "Stir in lime juice and half the scallions. Top with toasted coconut and the rest of the scallions.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Less liquid, plus garlic, ginger, lime zest, cilantro and a bloomed-aromatics step.",
+    "date": "2026-10-28",
+    "ing": [
+     [
+      4,
+      "cup",
+      "cooked rice (day-old jasmine works best)"
+     ],
+     [
+      0.33,
+      "cup",
+      "unsweetened shredded coconut"
+     ],
+     [
+      1,
+      "tbsp",
+      "coconut oil"
+     ],
+     [
+      2,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tsp",
+      "fresh ginger, finely grated"
+     ],
+     [
+      0.75,
+      "cup",
+      "full-fat coconut milk, well shaken"
+     ],
+     [
+      2,
+      "tbsp",
+      "water"
+     ],
+     [
+      2,
+      "tsp",
+      "granulated sugar"
+     ],
+     [
+      0.75,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.25,
+      "tsp",
+      "red pepper flakes (optional)"
+     ],
+     [
+      1,
+      "",
+      "lime, zested and juiced"
+     ],
+     [
+      3,
+      "",
+      "scallions, thinly sliced"
+     ],
+     [
+      0.25,
+      "cup",
+      "fresh cilantro, chopped"
+     ]
+    ],
+    "label": "Toasted Coconut Rice with Ginger and Lime",
+    "notes": "If still dry, splash in 1 to 2 tbsp water or coconut milk and rest covered again.",
+    "servings": 4,
+    "steps": [
+     [
+      "Loosen the rice",
+      "Break up clumps in the rice with your fingers.",
+      0
+     ],
+     [
+      "Toast the coconut",
+      "Toast the coconut dry in a wide skillet until golden brown. Set aside.",
+      150
+     ],
+     [
+      "Bloom the aromatics",
+      "Melt coconut oil. Add scallion whites, garlic, ginger and pepper flakes. Stir until fragrant, before the garlic browns.",
+      60
+     ],
+     [
+      "Build the coconut sauce",
+      "Pour in coconut milk and water, add sugar and salt. Simmer until slightly thickened.",
+      120
+     ],
+     [
+      "Steam the rice",
+      "Add rice, reduce heat to low, cover, and cook until the liquid is absorbed.",
+      240
+     ],
+     [
+      "Rest",
+      "Turn off the heat and leave the lid on. Fluff with a fork.",
+      180
+     ],
+     [
+      "Finish bright",
+      "Fold in lime zest, juice of half the lime and half the coconut. Top with remaining coconut, scallion greens and cilantro.",
+      0
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "coconut-rice"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/ea372a22-035e-40c3-8fbc-5d9fa3623106",
+  "srcTitle": "",
+  "tags": [
+   "chili crisp"
+  ],
+  "title": "Copycat dry chili crisps",
+  "updated": "2026-12-09",
+  "versions": [
+   {
+    "changes": "Amounts are estimates. Method steps were not captured; see the source chat.",
+    "date": "2026-12-09",
+    "ing": [
+     [
+      1,
+      "cup",
+      "fried onions"
+     ],
+     [
+      0.5,
+      "cup",
+      "fried garlic"
+     ],
+     [
+      2,
+      "tbsp",
+      "crushed red pepper"
+     ],
+     [
+      2,
+      "tsp",
+      "brown sugar"
+     ],
+     [
+      2,
+      "tsp",
+      "mushroom seasoning"
+     ],
+     [
+      2,
+      "tsp",
+      "paprika"
+     ],
+     [
+      0.5,
+      "tsp",
+      "salt"
+     ]
+    ],
+    "label": "Dry chili crisps (estimated amounts)",
+    "notes": "",
+    "servings": null,
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "copycat-chili-crisp"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/54ad9ac3-f6ed-4fe6-ad7c-a5395d0e8fcc",
+  "srcTitle": "",
+  "tags": [
+   "tomatillo",
+   "poblano",
+   "enchiladas"
+  ],
+  "title": "Green enchilada sauce",
+  "updated": "2026-11-27",
+  "versions": [
+   {
+    "changes": "First version. Makes about 4 cups, enough for one 9x13 pan.",
+    "date": "2026-11-27",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "tomatillos, husked and rinsed"
+     ],
+     [
+      3,
+      "",
+      "poblano peppers"
+     ],
+     [
+      2,
+      "",
+      "jalapenos or serranos"
+     ],
+     [
+      1,
+      "",
+      "medium white onion, thickly sliced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, unpeeled"
+     ],
+     [
+      1,
+      "cup",
+      "packed cilantro leaves and tender stems"
+     ],
+     [
+      1.5,
+      "cup",
+      "chicken or vegetable broth"
+     ],
+     [
+      2,
+      "tbsp",
+      "lard or neutral oil"
+     ],
+     [
+      1,
+      "tsp",
+      "ground cumin"
+     ],
+     [
+      1,
+      "tsp",
+      "dried Mexican oregano"
+     ],
+     [
+      1.5,
+      "tsp",
+      "kosher salt, plus more to taste"
+     ],
+     [
+      1,
+      "tbsp",
+      "lime juice"
+     ]
+    ],
+    "label": "Roasted Tomatillo-Poblano Enchilada Sauce",
+    "notes": "For a creamy version whisk in 1/2 cup crema off the heat. Keeps 4 days, freezes 3 months.",
+    "servings": 8,
+    "steps": [
+     [
+      "Char the vegetables",
+      "Broil tomatillos, poblanos, chiles, onion and garlic on a sheet pan until blackened in spots, then flip.",
+      420
+     ],
+     [
+      "Char the second side",
+      "Broil until tomatillos are soft and poblano skins blistered.",
+      360
+     ],
+     [
+      "Steam and peel",
+      "Cover the poblanos in a bowl, then peel and seed. Stem the chiles, peel the garlic.",
+      600
+     ],
+     [
+      "Blend",
+      "Blend vegetables and pan juices with cilantro, cumin, oregano, salt and a third of the broth.",
+      0
+     ],
+     [
+      "Fry the sauce",
+      "Heat the lard until shimmering, pour in the sauce and stir until it darkens and thickens.",
+      300
+     ],
+     [
+      "Simmer",
+      "Add remaining broth and simmer until it lightly coats a spoon.",
+      900
+     ],
+     [
+      "Season",
+      "Off heat, stir in lime juice and adjust salt.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Swap 2 poblanos for about 1 cup roasted Hatch chiles, blend in pepitas, grind your own toasted cumin seed, start with less salt and add lime after tasting.",
+    "date": "2026-11-27",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "tomatillos, husked and rinsed"
+     ],
+     [
+      1,
+      "",
+      "poblano pepper"
+     ],
+     [
+      1,
+      "cup",
+      "roasted Hatch green chiles (frozen or canned whole)"
+     ],
+     [
+      2,
+      "",
+      "jalapenos or serranos"
+     ],
+     [
+      1,
+      "",
+      "medium white onion, thickly sliced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, unpeeled"
+     ],
+     [
+      1,
+      "cup",
+      "packed cilantro leaves and tender stems"
+     ],
+     [
+      1.5,
+      "cup",
+      "homemade or low-sodium stock"
+     ],
+     [
+      2,
+      "tbsp",
+      "lard or neutral oil"
+     ],
+     [
+      0.25,
+      "cup",
+      "toasted pepitas"
+     ],
+     [
+      1,
+      "tsp",
+      "whole cumin seed, toasted and ground"
+     ],
+     [
+      1,
+      "tsp",
+      "dried Mexican oregano"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt to start"
+     ],
+     [
+      1,
+      "tbsp",
+      "lime juice, added after tasting"
+     ]
+    ],
+    "label": "Richer: Hatch chiles and pepitas",
+    "notes": "Pepitas make it thicker and closer to a mole verde; thin with extra stock. Skip them for a clean, bright sauce.",
+    "servings": 8,
+    "stepsSame": 1,
+    "v": 2
+   }
+  ],
+  "id": "green-enchilada-sauce"
+ },
+ {
+  "cat": "Rice & sides",
+  "current": 1,
+  "partial": true,
+  "src": "https://claude.ai/chat/23f37024-e556-4c22-baae-1df1cb4a0b7c",
+  "srcTitle": "",
+  "summary": "Only the modifications to the original recipe were captured.",
+  "tags": [
+   "thanksgiving"
+  ],
+  "title": "Improved stuffing (How Sweet Eats)",
+  "updated": "2026-11-26",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-11-26",
+    "ing": [],
+    "label": "Stuffing modifications",
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "improved-stuffing"
+ },
+ {
+  "cat": "Soups",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/2ddca24a-118f-458c-bd3b-b7084ed4c5e9",
+  "srcTitle": "",
+  "summary": "The same chat lists four other cheap meal ideas: sheet pan fajitas, black bean and sweet potato tacos, egg fried rice, peanut noodle bowls.",
+  "tags": [
+   "beans",
+   "kale",
+   "cheap",
+   "vegetarian"
+  ],
+  "title": "Lemony white bean and kale soup",
+  "updated": "2026-11-02",
+  "versions": [
+   {
+    "changes": "Creamy without cream, ready in about 35 minutes.",
+    "date": "2026-11-02",
+    "ing": [
+     [
+      3,
+      "tbsp",
+      "olive oil, plus more for serving"
+     ],
+     [
+      1,
+      "",
+      "yellow onion, diced"
+     ],
+     [
+      2,
+      "",
+      "carrots, diced"
+     ],
+     [
+      2,
+      "",
+      "celery stalks, diced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      1,
+      "tbsp",
+      "tomato paste"
+     ],
+     [
+      1,
+      "tsp",
+      "dried thyme"
+     ],
+     [
+      0.25,
+      "tsp",
+      "red pepper flakes"
+     ],
+     [
+      2,
+      "",
+      "cans (15 oz) cannellini beans, drained and rinsed"
+     ],
+     [
+      4,
+      "cup",
+      "low-sodium chicken or vegetable broth"
+     ],
+     [
+      1,
+      "",
+      "Parmesan rind (optional)"
+     ],
+     [
+      1,
+      "",
+      "bunch lacinato kale, chopped"
+     ],
+     [
+      1,
+      "",
+      "lemon, zested and juiced"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      0.25,
+      "cup",
+      "grated Parmesan, for serving"
+     ]
+    ],
+    "label": "Lemony White Bean and Kale Soup",
+    "notes": "Add lemon off the heat. Freezes 3 months.",
+    "servings": 4,
+    "steps": [
+     [
+      "Sweat the vegetables",
+      "Cook onion, carrot, celery and salt until soft.",
+      480
+     ],
+     [
+      "Bloom the aromatics",
+      "Stir in garlic, tomato paste, thyme and pepper flakes.",
+      90
+     ],
+     [
+      "Simmer the beans",
+      "Add beans, broth and Parmesan rind. Boil, then simmer.",
+      600
+     ],
+     [
+      "Thicken",
+      "Fish out the rind and crush a quarter of the beans against the pot.",
+      0
+     ],
+     [
+      "Wilt the kale",
+      "Stir in kale and simmer until tender but bright green.",
+      420
+     ],
+     [
+      "Finish with lemon",
+      "Off heat, stir in lemon zest, juice and pepper. Drizzle with olive oil and Parmesan.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "lemony-white-bean-kale-soup"
+ },
+ {
+  "cat": "Soups",
+  "current": 1,
+  "partial": true,
+  "src": "https://claude.ai/chat/71f3708a-ac32-4c92-9637-080aaeeecbe7",
+  "srcTitle": "",
+  "summary": "16 soup ideas across two batches built on frozen mirepoix cubes.",
+  "tags": [
+   "freezer",
+   "batch"
+  ],
+  "title": "Mirepoix cube soups",
+  "updated": "2026-11-22",
+  "versions": [
+   {
+    "changes": "",
+    "date": "2026-11-22",
+    "ing": [],
+    "label": "16 soups from mirepoix cubes",
+    "steps": [],
+    "v": 1
+   }
+  ],
+  "id": "mirepoix-cube-soups"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/d850d2e1-9fa3-4ca0-bdf4-2473b493bf64",
+  "srcTitle": "",
+  "tags": [
+   "salsa",
+   "guajillo",
+   "San Marzano"
+  ],
+  "title": "Pantry dried chile salsa",
+  "updated": "2026-12-09",
+  "versions": [
+   {
+    "changes": "Built from a photo of pantry ingredients. Makes about 4 cups.",
+    "date": "2026-12-09",
+    "ing": [
+     [
+      28,
+      "oz",
+      "canned whole peeled San Marzano tomatoes, with juice"
+     ],
+     [
+      5,
+      "",
+      "large dried red chiles (guajillo or similar)"
+     ],
+     [
+      0.5,
+      "",
+      "white onion"
+     ],
+     [
+      1,
+      "tsp",
+      "granulated garlic"
+     ],
+     [
+      1,
+      "tbsp",
+      "lemon juice"
+     ],
+     [
+      1,
+      "tsp",
+      "apple cider vinegar"
+     ],
+     [
+      1,
+      "tsp",
+      "salt, plus more to taste"
+     ],
+     [
+      2,
+      "tbsp",
+      "El Pato jalapeno sauce (optional)"
+     ]
+    ],
+    "label": "Pantry dried chile salsa",
+    "notes": "Use 3 to 4 chiles de arbol in place of the large chiles for more heat. Keeps 5 days.",
+    "servings": 8,
+    "steps": [
+     [
+      "Prep the chiles",
+      "Stem the chiles and shake out most seeds.",
+      0
+     ],
+     [
+      "Toast",
+      "Toast in a dry skillet 20 to 30 seconds per side.",
+      60
+     ],
+     [
+      "Soak",
+      "Cover with very hot water until soft.",
+      900
+     ],
+     [
+      "Char the onion",
+      "Char thick wedges in the same skillet.",
+      360
+     ],
+     [
+      "Blend the base",
+      "Blend chiles, onion, garlic, salt and about a cup of the tomato juice.",
+      0
+     ],
+     [
+      "Add tomatoes",
+      "Add remaining tomatoes, lemon and vinegar; pulse to stay chunky.",
+      0
+     ],
+     [
+      "Taste and chill",
+      "Add El Pato and salt to taste. Chill.",
+      1800
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "pantry-dried-chile-salsa"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/ce311d71-e5b5-4b3f-b0e2-c42763ad2718",
+  "srcTitle": "",
+  "tags": [
+   "tomato",
+   "pasta"
+  ],
+  "title": "Roasted cherry tomato and basil sauce",
+  "updated": "2026-06-29",
+  "versions": [
+   {
+    "changes": "Sheet pan sauce for a 1/8 sheet pan of homegrown cherry tomatoes.",
+    "date": "2026-06-29",
+    "ing": [
+     [
+      3,
+      "cup",
+      "cherry tomatoes (your pan's worth)"
+     ],
+     [
+      3,
+      "tbsp",
+      "olive oil"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, smashed"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      0.25,
+      "tsp",
+      "red pepper flakes (optional)"
+     ],
+     [
+      0.25,
+      "cup",
+      "fresh basil leaves"
+     ],
+     [
+      1,
+      "tbsp",
+      "butter (optional, for finish)"
+     ]
+    ],
+    "label": "Roasted Cherry Tomato and Basil Sauce",
+    "notes": "For a smoother sauce, use an immersion blender and strain. A smoked variation on the pellet grill was suggested.",
+    "servings": 4,
+    "steps": [
+     [
+      "Preheat",
+      "Heat the oven to 425F. No need to halve the tomatoes.",
+      0
+     ],
+     [
+      "Season in pan",
+      "Add garlic to the pan, drizzle with oil, season and toss.",
+      120
+     ],
+     [
+      "Roast",
+      "Roast 25 to 30 minutes until collapsed and caramelized at the edges.",
+      1680
+     ],
+     [
+      "Crush and finish",
+      "Smash the tomatoes and garlic in the pan, stir in butter, tear basil over the top, adjust salt.",
+      0
+     ],
+     [
+      "Serve",
+      "Toss with pasta (add 1/4 cup pasta water), or spoon over burrata, toast or pizza.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "roasted-cherry-tomato-basil-sauce"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/9d039f88-32a5-42d5-ab54-bb98bfd85962",
+  "srcTitle": "",
+  "tags": [
+   "sour cream",
+   "jalapeno"
+  ],
+  "title": "Taqueria salsa blanca",
+  "updated": "2026-12-04",
+  "versions": [
+   {
+    "changes": "Very white, tangy sour cream salsa. Makes about 3 cups.",
+    "date": "2026-12-04",
+    "ing": [
+     [
+      2,
+      "cup",
+      "full-fat sour cream"
+     ],
+     [
+      0.25,
+      "cup",
+      "mayonnaise"
+     ],
+     [
+      2,
+      "",
+      "fresh jalapenos"
+     ],
+     [
+      0.25,
+      "cup",
+      "pickled jalapeno slices, drained"
+     ],
+     [
+      2,
+      "tbsp",
+      "pickled jalapeno brine"
+     ],
+     [
+      1,
+      "",
+      "small garlic clove"
+     ],
+     [
+      2,
+      "tbsp",
+      "chopped white onion"
+     ],
+     [
+      1,
+      "tbsp",
+      "fresh lime juice"
+     ],
+     [
+      0.75,
+      "tsp",
+      "fine salt"
+     ],
+     [
+      0.25,
+      "tsp",
+      "ground white pepper"
+     ],
+     [
+      2,
+      "tbsp",
+      "whole milk, as needed"
+     ]
+    ],
+    "label": "Salsa blanca with two jalapenos",
+    "notes": "Keeps about 4 days.",
+    "servings": 12,
+    "steps": [
+     [
+      "Prep the jalapenos",
+      "Peel with a vegetable peeler, then seed. Losing the skin keeps it white.",
+      0
+     ],
+     [
+      "Blend the base",
+      "Blend garlic, onion, brine, lime juice, salt and mayonnaise until smooth.",
+      0
+     ],
+     [
+      "Mince the chiles",
+      "Mince both kinds of jalapeno very fine and pat dry.",
+      0
+     ],
+     [
+      "Fold together",
+      "Whisk the base into the sour cream, fold in chiles and white pepper.",
+      0
+     ],
+     [
+      "Chill",
+      "Refrigerate at least 2 hours.",
+      7200
+     ],
+     [
+      "Adjust",
+      "Thin with milk until it drizzles slowly off a spoon.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "salsa-blanca"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 1,
+  "partial": false,
+  "src": "",
+  "srcTitle": "",
+  "tags": [
+   "salsa",
+   "chiles",
+   "Saul Montiel"
+  ],
+  "title": "Salsa morita",
+  "updated": "2026-12-12",
+  "versions": [
+   {
+    "changes": "Amounts are my estimates. The video only states 2 chiles de arbol and a 15 minute simmer.",
+    "date": "2026-12-12",
+    "ing": [
+     [
+      4,
+      "",
+      "Roma tomatoes"
+     ],
+     [
+      0.5,
+      "",
+      "red onion"
+     ],
+     [
+      3,
+      "",
+      "serrano chiles"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves"
+     ],
+     [
+      8,
+      "",
+      "morita chiles"
+     ],
+     [
+      2,
+      "",
+      "guajillo chiles"
+     ],
+     [
+      2,
+      "",
+      "chiles de arbol"
+     ],
+     [
+      5,
+      "tbsp",
+      "oil, total (1 broil, 3 toast, 1 fry)"
+     ],
+     [
+      1,
+      "tbsp",
+      "white vinegar"
+     ],
+     [
+      0.5,
+      "cup",
+      "water"
+     ],
+     [
+      1.5,
+      "tsp",
+      "salt"
+     ]
+    ],
+    "label": "From Epicurious 101 (estimated amounts)",
+    "notes": "Same video also covers salsa fresca and salsa martajada.",
+    "servings": null,
+    "steps": [
+     [
+      "Broil",
+      "Broil the tomatoes, onion, serranos and garlic with a little oil until charred.",
+      0
+     ],
+     [
+      "Toast the chiles",
+      "Toast the dried chiles in oil until fragrant.",
+      0
+     ],
+     [
+      "Blend",
+      "Blend everything with vinegar and water until smooth.",
+      0
+     ],
+     [
+      "Fry and simmer",
+      "Fry the puree in oil, then simmer.",
+      900
+     ],
+     [
+      "Season",
+      "Cool and season with salt. Makes about 2 1/2 cups.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "salsa-morita"
+ },
+ {
+  "cat": "Mains",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/cd67165a-5802-43e0-9be1-8cd7aed5b3b3",
+  "srcTitle": "",
+  "tags": [
+   "ramen",
+   "quick"
+  ],
+  "title": "Upgraded Shin Ramyun",
+  "updated": "2026-07-25",
+  "versions": [
+   {
+    "changes": "Seasoning first, egg mid-cook, butter and cheese at the end.",
+    "date": "2026-07-25",
+    "ing": [
+     [
+      2.5,
+      "cup",
+      "water"
+     ],
+     [
+      1,
+      "",
+      "Shin Ramyun noodle block"
+     ],
+     [
+      1,
+      "",
+      "soup base packet"
+     ],
+     [
+      1,
+      "",
+      "dried vegetable packet"
+     ],
+     [
+      1,
+      "",
+      "large egg"
+     ],
+     [
+      1,
+      "",
+      "green onion, sliced"
+     ],
+     [
+      1,
+      "",
+      "American cheese slice or shredded mozzarella"
+     ],
+     [
+      1,
+      "tsp",
+      "unsalted butter"
+     ],
+     [
+      0.5,
+      "tsp",
+      "minced garlic"
+     ],
+     [
+      0.5,
+      "tsp",
+      "gochujang (optional)"
+     ]
+    ],
+    "label": "Upgraded Shin Ramyun (whole package)",
+    "notes": "Add spam or frozen dumplings for a heartier bowl.",
+    "servings": 2,
+    "steps": [
+     [
+      "Boil the water",
+      "Bring water to a rolling boil.",
+      240
+     ],
+     [
+      "Seasoning first",
+      "Stir in soup base, vegetable packet, garlic and gochujang; return to a boil.",
+      60
+     ],
+     [
+      "Add noodles",
+      "Boil the noodles, stirring to separate.",
+      240
+     ],
+     [
+      "Egg",
+      "About a minute before done, crack the egg in and leave 15 to 20 seconds.",
+      60
+     ],
+     [
+      "Butter and cheese",
+      "Off heat, stir in butter and lay the cheese on top.",
+      0
+     ],
+     [
+      "Garnish",
+      "Top with green onion.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "shin-ramyun"
+ },
+ {
+  "cat": "Mains",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/16958fba-aa3d-49a5-b59a-e13a69d1eda8",
+  "srcTitle": "",
+  "tags": [
+   "curry",
+   "chicken",
+   "spicy"
+  ],
+  "title": "Spicy coconut chicken curry",
+  "updated": "2026-09-07",
+  "versions": [
+   {
+    "changes": "Two-stage coconut milk and a bloomed spice base.",
+    "date": "2026-09-07",
+    "ing": [
+     [
+      900,
+      "g",
+      "boneless skinless chicken thighs, 1.5 inch pieces"
+     ],
+     [
+      3,
+      "tbsp",
+      "neutral oil"
+     ],
+     [
+      1,
+      "",
+      "yellow onion, finely chopped"
+     ],
+     [
+      6,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tbsp",
+      "fresh ginger, grated"
+     ],
+     [
+      3,
+      "",
+      "red Thai chilies, finely chopped"
+     ],
+     [
+      3,
+      "tbsp",
+      "curry powder"
+     ],
+     [
+      1,
+      "tsp",
+      "ground cumin"
+     ],
+     [
+      1,
+      "tsp",
+      "ground coriander"
+     ],
+     [
+      1,
+      "tsp",
+      "ground turmeric"
+     ],
+     [
+      1,
+      "tsp",
+      "smoked paprika"
+     ],
+     [
+      2,
+      "tbsp",
+      "tomato paste"
+     ],
+     [
+      2,
+      "",
+      "cans (13.5 oz) full-fat coconut milk"
+     ],
+     [
+      240,
+      "ml",
+      "chicken stock"
+     ],
+     [
+      1,
+      "tbsp",
+      "fish sauce"
+     ],
+     [
+      1,
+      "tsp",
+      "brown sugar"
+     ],
+     [
+      1,
+      "",
+      "lime, juiced"
+     ],
+     [
+      0.25,
+      "cup",
+      "fresh cilantro"
+     ],
+     [
+      1.5,
+      "tsp",
+      "kosher salt"
+     ]
+    ],
+    "label": "Spicy Coconut Chicken Curry",
+    "notes": "Use 2 chilies for milder, or add a habanero for fire. Freezes 3 months.",
+    "servings": 4,
+    "steps": [
+     [
+      "Season the chicken",
+      "Pat dry and toss with salt.",
+      0
+     ],
+     [
+      "Sear",
+      "Sear the chicken in batches until golden, about 4 to 5 minutes per batch. Set aside.",
+      300
+     ],
+     [
+      "Aromatic base",
+      "Cook onion until golden, then garlic, ginger and chilies for 1 minute.",
+      420
+     ],
+     [
+      "Bloom the spices",
+      "Toast the spices 60 to 90 seconds, then cook the tomato paste 1 minute.",
+      90
+     ],
+     [
+      "First coconut milk",
+      "Add one can of coconut milk and simmer 5 minutes.",
+      300
+     ],
+     [
+      "Simmer",
+      "Return chicken, add second can and stock, simmer partly covered 25 to 30 minutes.",
+      1800
+     ],
+     [
+      "Season",
+      "Stir in fish sauce and sugar; simmer uncovered 5 minutes to thicken.",
+      300
+     ],
+     [
+      "Brighten",
+      "Off heat add lime juice, garnish with cilantro. Serve over rice.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "spicy-coconut-chicken-curry"
+ },
+ {
+  "cat": "Rice & sides",
+  "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/ff2965df-9f82-42e6-b3b6-4eaf712bdb4b",
+  "srcTitle": "",
+  "tags": [
+   "rice",
+   "zucchini"
+  ],
+  "title": "Veggie Mexican rice",
+  "updated": "2026-12-07",
+  "versions": [
+   {
+    "changes": "Toasted rice with onion, jalapeno, bell pepper and zucchini, salsa on the side.",
+    "date": "2026-12-07",
+    "ing": [
+     [
+      1.5,
+      "cup",
+      "long-grain white rice"
+     ],
+     [
+      2,
+      "tbsp",
+      "neutral oil"
+     ],
+     [
+      1,
+      "cup",
+      "yellow onion, finely chopped"
+     ],
+     [
+      1,
+      "",
+      "jalapeno, seeded and finely chopped"
+     ],
+     [
+      1,
+      "cup",
+      "bell pepper, diced"
+     ],
+     [
+      1,
+      "cup",
+      "zucchini, diced small"
+     ],
+     [
+      2,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      1,
+      "tsp",
+      "ground cumin"
+     ],
+     [
+      0.5,
+      "cup",
+      "tomato sauce"
+     ],
+     [
+      2.25,
+      "cup",
+      "chicken or vegetable broth"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt"
+     ],
+     [
+      0.5,
+      "cup",
+      "salsa, for serving"
+     ]
+    ],
+    "label": "Veggie Mexican Rice",
+    "notes": "Keeps 4 days.",
+    "servings": 4,
+    "steps": [
+     [
+      "Rinse the rice",
+      "Rinse until the water runs mostly clear and shake dry.",
+      0
+     ],
+     [
+      "Cook the vegetables",
+      "Cook onion, jalapeno and bell pepper in oil until soft.",
+      300
+     ],
+     [
+      "Toast the rice",
+      "Stir in the rice until opaque, then garlic and cumin for 30 seconds.",
+      240
+     ],
+     [
+      "Add the liquid",
+      "Add tomato sauce, broth and salt, boil, then cover on low.",
+      0
+     ],
+     [
+      "Simmer, add zucchini",
+      "Simmer 10 minutes, scatter zucchini over the top, cook 8 to 10 minutes more.",
+      1080
+     ],
+     [
+      "Rest and fluff",
+      "Rest covered 5 minutes, then fluff and fold in the zucchini.",
+      300
+     ],
+     [
+      "Serve",
+      "Serve with salsa on the side.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "veggie-mexican-rice"
+ },
+ {
+  "cat": "Salsa & sauces",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/770352b0-1b24-49d1-b4b6-548d816f64bd",
+  "srcTitle": "",
+  "tags": [
+   "salsa",
+   "habanero",
+   "fruit"
+  ],
+  "title": "Watermelon habanero salsa",
+  "updated": "2026-10-11",
+  "versions": [
+   {
+    "changes": "First version, inspired by a salsa at La Perla Tapatia. Makes about 3 cups.",
+    "date": "2026-10-11",
+    "ing": [
+     [
+      3,
+      "cup",
+      "seedless watermelon, small dice"
+     ],
+     [
+      1,
+      "",
+      "habanero, seeded and minced (up to 2)"
+     ],
+     [
+      0.25,
+      "cup",
+      "red onion, finely diced"
+     ],
+     [
+      0.25,
+      "cup",
+      "cilantro, chopped"
+     ],
+     [
+      2,
+      "tbsp",
+      "fresh lime juice"
+     ],
+     [
+      1,
+      "tbsp",
+      "fresh orange juice"
+     ],
+     [
+      1,
+      "",
+      "small jalapeno, minced (optional)"
+     ],
+     [
+      0.5,
+      "tsp",
+      "kosher salt, plus more to taste"
+     ],
+     [
+      1,
+      "pinch",
+      "Tajin or chili-lime seasoning"
+     ]
+    ],
+    "label": "Watermelon habanero salsa",
+    "notes": "Wear gloves for the habanero. Best the same day.",
+    "servings": null,
+    "steps": [
+     [
+      "Soak the onion",
+      "Soak minced onion in cold salted water for 5 minutes, then drain.",
+      300
+     ],
+     [
+      "Drain the melon",
+      "Dice the watermelon and drain in a colander for 5 minutes.",
+      300
+     ],
+     [
+      "Combine",
+      "Fold everything together in a bowl.",
+      0
+     ],
+     [
+      "Chill",
+      "Chill 30 minutes, then adjust salt, lime or habanero.",
+      1800
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Heat pushed way up: 4 to 5 habaneros with seeds and pith, plus a charred one. Orange juice dropped.",
+    "date": "2026-10-11",
+    "ing": [
+     [
+      3,
+      "cup",
+      "seedless watermelon, 1/4 inch dice, drained 5 min"
+     ],
+     [
+      4,
+      "",
+      "habaneros, minced fine, seeds and pith left in (4 to 5)"
+     ],
+     [
+      1,
+      "",
+      "habanero, charred on a dry skillet then minced"
+     ],
+     [
+      0.25,
+      "cup",
+      "red onion, finely diced, soaked and drained"
+     ],
+     [
+      0.25,
+      "cup",
+      "cilantro"
+     ],
+     [
+      2,
+      "tbsp",
+      "lime juice"
+     ],
+     [
+      0.5,
+      "tsp",
+      "kosher salt, plus more to taste"
+     ]
+    ],
+    "label": "Extra-hot",
+    "notes": "Gloves are a must. Dairy (crema, queso fresco) calms habanero better than water. Optional drop of habanero hot sauce.",
+    "servings": null,
+    "steps": [
+     [
+      "Mince",
+      "Mince the raw habaneros first, then fold in the charred one.",
+      0
+     ],
+     [
+      "Rest",
+      "Combine everything and let it sit 20 to 30 minutes; the heat blooms as it rests.",
+      1500
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "watermelon-habanero-salsa"
+ }
+]

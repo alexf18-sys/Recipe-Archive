@@ -1,0 +1,6 @@
+# claude.ai data exports hold your full chat history: never commit them.
+inbox/*
+!inbox/.gitkeep
+*.zip
+conversations.json
+__pycache__/
