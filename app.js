@@ -11,12 +11,13 @@ var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['
 var base = [];          // recipes from data/recipes.json
 var ideas = {};         // improvement ideas from data/suggestions.json, by recipe id
 var recipes = [];       // base merged with local edits
-var store = load('ra.store', { local: {}, favs: {}, shop: [], made: {} });
+var store = load('ra.store', { local: {}, favs: {}, made: {} });
+delete store.shop; // the grocery list was removed; the GLP-1 app keeps the kitchen list
 store.tried = store.tried || {};
 var ui = { q: '', cat: 'All', sort: 'recent', cur: null, ver: null, cmp: undefined, scale: 1, metric: load('ra.metric', false) };
 
 function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-function save() { try { localStorage.setItem('ra.store', JSON.stringify(store)); localStorage.setItem('ra.metric', JSON.stringify(ui.metric)); } catch (e) { toast('This browser is not saving changes.'); } updateShopCount(); }
+function save() { try { localStorage.setItem('ra.store', JSON.stringify(store)); localStorage.setItem('ra.metric', JSON.stringify(ui.metric)); } catch (e) { toast('This browser is not saving changes.'); } }
 
 function h(tag, attrs) {
   var e = document.createElement(tag), k, v, kids = Array.prototype.slice.call(arguments, 2);
@@ -43,7 +44,6 @@ var ICONS = {
   plus: 'M12 5v14M5 12h14',
   shuffle: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5',
   play: 'M7 4.5v15l12-7.5z',
-  cart: 'M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 21h.01M17 21h.01',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   print: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z',
   star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z',
@@ -265,7 +265,6 @@ function renderDetail(r) {
       h('div', { class: 'acts' },
         favBtn(r, function () { renderDetail(r); }),
         full ? h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), 'Start cooking') : null,
-        full ? h('button', { class: 'btn', type: 'button', onclick: function () { addToShop(r, v); } }, icon('cart'), 'Add to list') : null,
         h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
         h('button', { class: 'btn', type: 'button', onclick: function () { window.print(); } }, icon('print'), 'Print'),
         h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'))),
@@ -382,41 +381,6 @@ function cookMode(r, v) {
   paint();
 }
 
-/* ---------- shopping list ---------- */
-function addToShop(r, v) {
-  v.ing.forEach(function (t) { store.shop.push({ q: t[0] == null ? null : t[0] * ui.scale, u: t[1] || '', n: t[2], from: r.title, done: false }); });
-  save(); toast(v.ing.length + ' items added to your shopping list');
-}
-function shopGroups() {
-  var g = {}, order = [];
-  store.shop.forEach(function (it, idx) {
-    var k = keyOf(it.n) + '|' + it.u;
-    if (!g[k]) { g[k] = { n: keyOf(it.n), u: it.u, q: 0, hasQ: false, from: [], idx: [], done: true }; order.push(k); }
-    var x = g[k];
-    if (it.q != null) { x.q += it.q; x.hasQ = true; }
-    if (x.from.indexOf(it.from) < 0) x.from.push(it.from);
-    x.idx.push(idx); x.done = x.done && it.done;
-  });
-  return order.map(function (k) { return g[k]; });
-}
-function renderShop() {
-  setNav('shop');
-  var groups = shopGroups();
-  function text() { return groups.filter(function (x) { return !x.done; }).map(function (x) { return '- ' + [x.hasQ ? qtyUnit([x.q, x.u]) : '', x.n].filter(Boolean).join(' '); }).join('\n'); }
-  show(
-    h('section', { class: 'hero' }, h('div', null, h('h1', null, 'Shopping list'), h('p', { class: 'mute' }, groups.length ? 'Same ingredients from different recipes are combined.' : '')),
-      groups.length ? h('div', { class: 'acts' },
-        h('button', { class: 'btn', type: 'button', onclick: function () { copy(text()); } }, 'Copy list'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { store.shop = store.shop.filter(function (x) { return !x.done; }); save(); renderShop(); } }, 'Remove checked'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { if (confirm('Clear the whole shopping list?')) { store.shop = []; save(); renderShop(); } } }, 'Clear list')) : null),
-    groups.length ? h('section', { class: 'panel' }, h('ul', { class: 'ing shop' }, groups.map(function (x, i) {
-      var id = 's' + i, cb = h('input', { type: 'checkbox', id: id, checked: x.done, onchange: function () {
-        x.idx.forEach(function (j) { store.shop[j].done = cb.checked; }); save();
-      } });
-      return h('li', null, h('label', { for: id }, cb, h('span', null, h('b', null, x.hasQ ? qtyUnit([x.q, x.u], 1) : ''), ' ', x.n, h('div', { class: 'from' }, x.from.join(', ')))));
-    }))) : h('div', { class: 'empty' }, h('p', null, 'Your list is empty. Open a recipe and choose Add to shopping list.'), h('a', { class: 'btn', href: '#' }, 'Browse recipes')));
-}
-
 /* ---------- editor ---------- */
 var modalReturn = null, modalGuard = null;
 function modal(node, guard) {
@@ -500,16 +464,13 @@ function exportJson() {
 
 /* ---------- router ---------- */
 function setNav(which) { document.querySelectorAll('[data-nav]').forEach(function (a) { if (a.dataset.nav === which) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
-function updateShopCount() { var n = store.shop.filter(function (x) { return !x.done; }).length; document.getElementById('shopCount').textContent = n ? n : ''; }
 function render() {
   var hash = location.hash.replace(/^#/, '');
-  if (hash === 'list') return renderShop();
   if (hash === 'improve') return renderImprove();
   var m = hash.match(/^r\/(.+)$/), r = m && recipes.filter(function (x) { return x.id === m[1]; })[0];
   if (r) renderDetail(r); else renderList();
 }
 window.addEventListener('hashchange', function () { window.scrollTo(0, 0); render(); var h1 = root.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } });
-updateShopCount();
 fetch('data/suggestions.json', { cache: 'no-cache' }).then(function (res) { return res.ok ? res.json() : {}; }).then(function (d) { ideas = d || {}; if (base.length) render(); }, function () { /* ideas are optional */ });
 fetch('data/recipes.json', { cache: 'no-cache' }).then(function (res) {
   if (!res.ok) throw new Error(res.status);

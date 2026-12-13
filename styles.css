@@ -56,8 +56,6 @@ a:hover { text-decoration-color: currentColor; }
 .nav a { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; font: 500 14px/1 var(--sans); color: var(--ink-2); text-decoration: none; transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
 .nav a:hover { background: var(--sunk); color: var(--ink); }
 .nav a[aria-current="page"] { background: var(--ink); color: var(--on-ink); }
-.count:not(:empty) { min-width: 20px; padding: 3px 6px; border-radius: 999px; background: var(--gold); color: #fff; font: 600 11px/1 var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
-.nav a[aria-current="page"] .count:not(:empty) { background: var(--on-ink); color: var(--ink); }
 
 /* Controls --------------------------------------------------------------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: 500 14px/1 var(--sans); text-decoration: none; white-space: nowrap; box-shadow: var(--e-1); transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
@@ -179,10 +177,6 @@ kbd { font: 500 12px/1 var(--sans); padding: 4px 7px; border: 1px solid var(--li
 .cook footer { display: flex; justify-content: space-between; gap: 10px; }
 .cook .btn { min-height: 56px; padding: 0 28px; font-size: 16px; }
 
-/* Shopping --------------------------------------------------------------- */
-.shop li { padding: 14px 0; }
-.shop .from { font-size: 13px; color: var(--mute); margin-top: 2px; }
-
 /* Modal ------------------------------------------------------------------ */
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 6vh 20px 20px; background: rgba(12, 10, 9, .5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: fade var(--t-med) var(--ease); }
 .sheet { position: relative; width: 100%; max-width: 680px; background: var(--surface); border-radius: var(--r-lg); padding: 32px; box-shadow: var(--e-3); animation: rise var(--t-med) var(--ease); }
@@ -211,8 +205,6 @@ kbd { font: 500 12px/1 var(--sans); padding: 4px 7px; border: 1px solid var(--li
   .nav a { flex: 1; flex-direction: column; gap: 4px; min-height: 52px; padding: 6px 4px; border-radius: var(--r-md); font-size: 11px; justify-content: center; }
   .nav a[aria-current="page"] { background: transparent; color: var(--gold); }
   .nav .ic { width: 22px; height: 22px; }
-  .nav .count:not(:empty) { position: absolute; top: 2px; left: calc(50% + 6px); }
-  .nav a[aria-current="page"] .count:not(:empty) { background: var(--gold); color: #fff; }
   .hero { margin-bottom: 28px; }
   .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .cats { position: static; flex-direction: row; overflow-x: auto; gap: 6px; margin: 0 -20px; padding: 0 20px 4px; scrollbar-width: none; }
