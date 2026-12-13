@@ -12,10 +12,12 @@ its weekly recipes-only backup plus the source of the page.
 - Version history per recipe, with an ingredient diff between any two versions.
 - Batch scaling (½×, 1×, 2×, 3× or any multiplier) and a metric toggle.
 - Cook mode: one step at a time, large type, keeps the screen awake, arrow keys, built-in step timers.
+- A color cover for every dish; add your own photo from the recipe page and it replaces the cover.
+- On wide screens the open recipe sits beside the list. Ingredients and steps are checklists with progress.
 - Favorites, a "cooked" counter, tried marks, copy as text, dark mode.
 - Add recipes or new versions in the page; they save straight to the artifact's database.
 
-Favorites, cooked counts, tried marks, the metric setting and ideas sync across devices
+Favorites, cooked counts, tried marks, the metric setting, ideas and photos sync across devices
 through the artifact's database. None of them are backed up here.
 
 ## Files

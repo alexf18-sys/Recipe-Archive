@@ -11,6 +11,7 @@ var METRIC = { cup: ['ml', 236.6], oz: ['g', 28.35], lb: ['g', 453.6], quart: ['
 /* Data lives in this artifact's database:
    recipes/{id}  the recipes, with every version
    ideas/{id}    improvement ideas: {forVersion, generated, items: [{title, why, change}]}
+   photos/{id}   your own photo of a dish: {asset, url, updated}; it replaces the color cover
    prefs/me      favorites, cooked counts, tried ideas and the metric setting, shared by your devices */
 var db = null, sample = null;
 var recipes = [], ideas = {}, loaded = { recipes: false, ideas: false, prefs: false }, loadErr = '';
@@ -77,7 +78,11 @@ var ICONS = {
   link: 'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
   clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
-  check: 'M5 12.5l4.5 4.5L19 7.5'
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  heart: 'M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z',
+  users: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8',
+  layers: 'M12 3 3 8l9 5 9-5zM3 13l9 5 9-5'
 };
 function icon(name, filled) {
   var NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), path = document.createElementNS(NS, 'path');
@@ -175,89 +180,179 @@ function haystack(r) {
   }).join(' ')).toLowerCase();
 }
 function selected() { var m = location.hash.match(/^#r-(.+)$/); return m && recipes.filter(function (x) { return x.id === m[1]; })[0]; }
-function renderList() {
-  setNav('list');
-  var split = isSplit(), sel = split && selected();
+
+/* ---------- covers and photos ---------- */
+// Each dish gets a color cover: [background, ink, the word set large]. Your own photo replaces it.
+var COVERS = {
+  'salsa-morita': ['#6E1A12', '#F09A7A', 'Morita'], 'copycat-chili-crisp': ['#B3261E', '#FFD3BD', 'Crisp'],
+  'pantry-dried-chile-salsa': ['#8C2F1B', '#F5B48F', 'Chile'], 'watermelon-habanero-salsa': ['#E8506B', '#FFE3E8', 'Melon'],
+  'salsa-blanca': ['#ECE6D8', '#AD9C78', 'Blanca'], 'green-enchilada-sauce': ['#3F6B2A', '#D3E6A8', 'Verde'],
+  'roasted-cherry-tomato-basil-sauce': ['#D2412A', '#FFD8CA', 'Tomato'], 'coconut-rice': ['#EFE8D8', '#9A8862', 'Coconut'],
+  'cilantro-lime-rice': ['#A9C23F', '#2C4210', 'Lime'], 'veggie-mexican-rice': ['#E07B2E', '#FFE2C6', 'Arroz'],
+  'improved-stuffing': ['#8A6A3E', '#F4DEB8', 'Stuffing'], 'chicken-soup': ['#E9C46A', '#6E5110', 'Broth'],
+  'beef-mushroom-soup': ['#4A2E22', '#DDAE90', 'Beef'], 'lemony-white-bean-kale-soup': ['#F2D54B', '#4B5718', 'Lemon'],
+  'mirepoix-cube-soups': ['#E2833A', '#40220C', 'Mirepoix'], 'chicken-shawarma-bowls': ['#C98A1C', '#FFF1CC', 'Shawarma'],
+  'spicy-coconut-chicken-curry': ['#D9A21B', '#5A3A06', 'Curry'], 'shin-ramyun': ['#C8102E', '#FFE1E6', 'Ramyun'],
+  'baked-feta-pasta': ['#F3EFE7', '#C24E2E', 'Feta'], 'braised-chuck-roast-gravy': ['#5B3A26', '#E8C3A0', 'Gravy'],
+  'cake-fudge-icing': ['#3B2219', '#E9B68C', 'Fudge']
+};
+var SPARE = [['#2F5D50', '#BFE3D2'], ['#7A3B69', '#F4C9E6'], ['#C4572B', '#FFDCC9'], ['#1F4E79', '#C9DFF4'], ['#6B6B1F', '#EAEAB8'], ['#8E3B2E', '#F7C9BE']];
+var photos = {}, assets = null;
+function coverOf(r) {
+  var c = COVERS[r.id];
+  if (c) return c;
+  var n = 0, i, words = r.title.replace(/\(.*?\)/g, '').split(/\s+/).filter(function (w) { return w.length > 3; });
+  for (i = 0; i < r.id.length; i++) n = (n * 31 + r.id.charCodeAt(i)) >>> 0;
+  var p = SPARE[n % SPARE.length];
+  return [p[0], p[1], (words[0] || r.title).replace(/^\w/, function (x) { return x.toUpperCase(); })];
+}
+function cover(r, cls, extra) {
+  var c = coverOf(r), url = photos[r.id];
+  var el = h('div', { class: 'cover ' + (cls || ''), style: '--cb:' + c[0] + ';--ci:' + c[1] },
+    url ? h('img', { src: url, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { class: 'word', 'aria-hidden': 'true', style: '--len:' + Math.max(5, c[2].length) }, c[2]), extra);
+  return el;
+}
+function photoBtn(r) {
+  if (!assets || !db) return null;
+  var input = h('input', { type: 'file', accept: 'image/*', hidden: true });
+  var has = !!photos[r.id];
+  var btn = h('button', { class: 'btn glass', type: 'button', onclick: function () { input.click(); } }, icon('camera'), has ? 'Change photo' : 'Add photo');
+  input.addEventListener('change', function () {
+    var f = input.files && input.files[0];
+    if (!f) return;
+    btn.disabled = true; btn.lastChild.textContent = 'Uploading…';
+    shrink(f).then(function (blob) { return assets.upload(blob); })
+      .then(function (a) { return db.doc('photos/' + r.id).set({ asset: a.id, url: a.url, updated: today() }); })
+      .then(function () { toast('Photo saved'); },
+        function (e) { btn.disabled = false; btn.lastChild.textContent = has ? 'Change photo' : 'Add photo'; toast((e && e.message) || 'Could not save the photo.'); });
+  });
+  return h('div', { class: 'photoacts' }, input, btn,
+    has ? h('button', { class: 'btn glass', type: 'button', onclick: function () {
+      db.doc('photos/' + r.id).delete().then(function () { toast('Photo removed'); }, function () { toast('Could not remove the photo.'); });
+    } }, 'Remove') : null);
+}
+// Scale a photo to at most 1800px on its long side before uploading it
+function shrink(file) {
+  if (!window.createImageBitmap) return Promise.resolve(file);
+  return createImageBitmap(file).then(function (bmp) {
+    var k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise(function (res) { c.toBlob(function (b) { res(b || file); }, 'image/jpeg', 0.86); });
+  }, function () { return file; });
+}
+
+/* ---------- list ---------- */
+function filtered() {
   var q = ui.q.toLowerCase().trim(), terms = q ? q.split(/\s+/) : [];
-  var groups = [['All', function () { return true; }], ['Favorites', function (r) { return store.favs[r.id]; }], ['Revised', function (r) { return r.versions.length > 1; }]]
-    .concat(CATS.map(function (c) { return [c, function (r) { return r.cat === c; }]; }));
-  var test = (groups.filter(function (g) { return g[0] === ui.cat; })[0] || groups[0])[1];
+  var test = (groups().filter(function (g) { return g[0] === ui.cat; })[0] || groups()[0])[1];
   var shown = recipes.filter(function (r) {
     if (!test(r)) return false;
     var hs = haystack(r);
     return terms.every(function (t) { return hs.indexOf(t) >= 0; });
   });
-  shown.sort(function (a, b) {
+  return shown.sort(function (a, b) {
     if (ui.sort === 'az') return a.title.localeCompare(b.title);
     if (ui.sort === 'rev') return b.versions.length - a.versions.length || a.title.localeCompare(b.title);
     if (ui.sort === 'made') return (store.made[b.id] || 0) - (store.made[a.id] || 0) || a.title.localeCompare(b.title);
     return (b.updated || '').localeCompare(a.updated || '');
   });
-  if (split && !sel) sel = shown[0] || null;
-  var revs = recipes.reduce(function (a, r) { return a + r.versions.length; }, 0);
-  var search = h('input', { type: 'search', placeholder: 'Search titles, ingredients, tags', 'aria-label': 'Search recipes', value: ui.q });
-  search.addEventListener('input', function () { ui.q = search.value; var p = search.selectionStart; renderList(); var s = root.querySelector('input[type=search]'); s.focus(); s.setSelectionRange(p, p); });
-  var sort = h('select', { 'aria-label': 'Sort', onchange: function (e) { ui.sort = e.target.value; renderList(); } },
+}
+function groups() {
+  return [['All', function () { return true; }], ['Favorites', function (r) { return store.favs[r.id]; }], ['Revised', function (r) { return r.versions.length > 1; }]]
+    .concat(CATS.map(function (c) { return [c, function (r) { return r.cat === c; }]; }));
+}
+function toolbar(compact) {
+  var search = h('input', { type: 'search', placeholder: 'Search recipes or ingredients', 'aria-label': 'Search recipes', value: ui.q });
+  search.addEventListener('input', function () { ui.q = search.value; var p = search.selectionStart; render(); var s = root.querySelector('input[type=search]'); s.focus(); s.setSelectionRange(p, p); });
+  var sort = h('select', { 'aria-label': 'Sort', onchange: function (e) { ui.sort = e.target.value; render(); } },
     [['recent', 'Recently updated'], ['rev', 'Most revisions'], ['made', 'Most cooked'], ['az', 'A to Z']].map(function (o) { return h('option', { value: o[0], selected: ui.sort === o[0] }, o[1]); }));
-  show(
-    h('section', { class: 'hero' },
-      h('div', null, h('h1', null, 'What Claude cooked up'),
-        h('p', { class: 'mute' }, recipes.length + ' recipes, ' + revs + ' versions kept. Each one links back to the chat it came from.')),
-      h('div', { class: 'acts' },
-        h('button', { class: 'btn pri', type: 'button', onclick: function () { openEditor(null); } }, icon('plus'), 'Add a recipe'),
-        h('button', { class: 'btn', type: 'button', onclick: surprise }, icon('shuffle'), 'Pick one for me'))),
-    h('div', { class: 'layout' },
-      h('nav', { class: 'cats', 'aria-label': 'Categories' }, groups.map(function (g) {
-        var n = recipes.filter(g[1]).length;
-        if (!n && g[0] !== 'All' && g[0] !== ui.cat) return null;
-        return h('button', { type: 'button', 'aria-pressed': String(ui.cat === g[0]), onclick: function () { ui.cat = g[0]; renderList(); } }, h('span', null, g[0]), h('span', { class: 'n' }, n));
-      })),
-      h('div', null,
-        h('div', { class: 'tools' }, h('div', { class: 'searchbox' }, icon('search'), search, h('kbd', { 'aria-hidden': 'true' }, '/')), sort),
-        shown.length ? h('ul', { class: 'rows' }, shown.map(function (r) { return row(r, sel); })) :
-          h('div', { class: 'empty' }, h('p', null, recipes.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
-            ui.q || ui.cat !== 'All' ? h('button', { class: 'btn', type: 'button', onclick: function () { ui.q = ''; ui.cat = 'All'; renderList(); } }, 'Show all recipes') : null)),
-      split ? h('aside', { class: 'pane', 'aria-label': sel ? sel.title : 'Recipe', 'data-id': sel ? sel.id : '' },
-        sel ? detailNodes(sel, true) : h('div', { class: 'empty' }, h('p', { class: 'mute' }, 'Pick a recipe to see it here.'))) : null));
+  return h('div', { class: 'tools' + (compact ? ' compact' : '') },
+    h('div', { class: 'toolrow' }, h('div', { class: 'searchbox' }, icon('search'), search, compact ? null : h('kbd', { 'aria-hidden': 'true' }, '/')), compact ? null : sort),
+    h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' }, groups().map(function (g) {
+      var n = recipes.filter(g[1]).length;
+      if (!n && g[0] !== 'All' && g[0] !== ui.cat) return null;
+      return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.cat === g[0]), onclick: function () { ui.cat = g[0]; render(); } }, g[0], h('span', { class: 'n' }, n));
+    })));
+}
+function tonight() {
+  var pool = recipes.filter(function (r) { return !r.partial; });
+  if (!pool.length) return null;
+  if (ui.pick == null) { var d = today(), n = 0, i; for (i = 0; i < d.length; i++) n = (n * 31 + d.charCodeAt(i)) >>> 0; ui.pick = n; }
+  return pool[ui.pick % pool.length];
+}
+function minutes(r) { return totalTime(stepsOf(r, cur(r))); }
+function metaLine(r) {
+  var v = cur(r), t = minutes(r), n = (v.ing || []).length;
+  return h('div', { class: 'meta' },
+    r.partial ? h('span', null, 'Summary only') : h('span', null, icon('list'), n + ' ingredients'),
+    t ? h('span', null, icon('clock'), fmtSecs(t)) : null,
+    r.versions.length > 1 ? h('span', null, icon('layers'), r.versions.length + ' versions') : null);
+}
+function card(r) {
+  return h('li', { class: 'card' },
+    h('div', { class: 'cardimg' }, cover(r), favBtn(r, function () { render(); })),
+    h('a', { class: 't', href: '#r-' + r.id }, r.title),
+    metaLine(r));
 }
 function row(r, sel) {
-  var v = cur(r), n = r.versions.length, ing = (v.ing || []).map(function (t) { return keyOf(t[2]); }).filter(Boolean);
   var on = sel && sel.id === r.id;
   return h('li', { class: 'row' + (on ? ' on' : '') },
-    h('a', { class: 't', href: '#r-' + r.id, 'aria-current': on ? 'true' : null }, r.title),
-    h('div', { class: 'sub' }, r.partial ? 'Summary only: ' + (r.summary || 'full card in the source chat') : ing.slice(0, 6).join(', ') + (ing.length > 6 ? ', and ' + (ing.length - 6) + ' more' : '')),
-    h('div', { class: 'side' },
-      r.partial ? h('span', { class: 'meta' }, 'Summary') : h('span', { class: 'meta' }, ing.length + ' ingredients'),
-      totalTime(stepsOf(r, v)) ? h('span', { class: 'meta' }, icon('clock'), fmtSecs(totalTime(stepsOf(r, v)))) : null,
-      n > 1 ? h('span', { class: 'tag rev' }, n + ' versions') : null,
-      favBtn(r, function () { render(); })));
+    cover(r, 'thumb'),
+    h('div', { class: 'rt' }, h('a', { class: 't', href: '#r-' + r.id, 'aria-current': on ? 'true' : null }, r.title), metaLine(r)));
+}
+function renderList() {
+  setNav('list');
+  var split = isSplit(), sel = split && selected(), shown = filtered();
+  var empty = h('div', { class: 'empty' }, h('p', null, recipes.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
+    ui.q || ui.cat !== 'All' ? h('button', { class: 'btn', type: 'button', onclick: function () { ui.q = ''; ui.cat = 'All'; render(); } }, 'Show all recipes') : null);
+  if (sel) {
+    show(h('div', { class: 'splitview' },
+      h('div', { class: 'side' }, h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'), toolbar(true),
+        shown.length ? h('ul', { class: 'rows' }, shown.map(function (r) { return row(r, sel); })) : empty),
+      h('article', { class: 'pane', 'aria-label': sel.title, 'data-id': sel.id }, detailNodes(sel, true))));
+    return;
+  }
+  var t = tonight(), filtering = ui.q || ui.cat !== 'All';
+  show(
+    t && !filtering ? h('section', { class: 'feature', 'aria-label': 'Cook tonight' },
+      h('a', { class: 'fimg', href: '#r-' + t.id, tabindex: '-1', 'aria-hidden': 'true' }, cover(t, 'big')),
+      h('div', { class: 'ftext' },
+        h('p', { class: 'kicker' }, 'Cook tonight'),
+        h('h1', null, h('a', { href: '#r-' + t.id }, t.title)),
+        metaLine(t),
+        h('div', { class: 'acts' },
+          h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(t, cur(t)); } }, icon('play'), 'Start cooking'),
+          h('button', { class: 'btn', type: 'button', onclick: function () { ui.pick = (ui.pick || 0) + 1; render(); } }, icon('shuffle'), 'Another one')))) :
+      h('h1', { class: 'pagetitle' }, 'Recipes'),
+    h('div', { class: 'listhead' },
+      h('div', null, h('h2', null, filtering ? shown.length + (shown.length === 1 ? ' recipe' : ' recipes') : 'All recipes'),
+        h('p', { class: 'mute' }, recipes.length + ' recipes from your chats with Claude, every version kept.')),
+      h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(null); } }, icon('plus'), 'Add a recipe')),
+    toolbar(false),
+    shown.length ? h('ul', { class: 'grid' }, shown.map(card)) : empty);
 }
 function favBtn(r, after) {
   var on = !!store.favs[r.id];
   return h('button', { class: 'star', type: 'button', 'aria-pressed': String(on), 'aria-label': (on ? 'Remove ' : 'Add ') + r.title + (on ? ' from' : ' to') + ' favorites',
-    onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, icon('star', on));
-}
-function surprise() {
-  var pool = recipes.filter(function (r) { return !r.partial; });
-  if (pool.length) location.hash = 'r-' + pool[Math.floor(Math.random() * pool.length)].id;
+    onclick: function () { if (on) delete store.favs[r.id]; else store.favs[r.id] = 1; save(); after(); } }, icon('heart', on));
 }
 
 /* ---------- detail ---------- */
-function renderDetail(r) { setNav('list'); show.apply(null, detailNodes(r, false)); }
-// Redraw after a change inside a recipe: the whole split view, or the recipe page
-function redraw(r) { if (isSplit()) render(); else renderDetail(r); }
+function renderDetail(r) { setNav('list'); show(h('article', { class: 'page' }, detailNodes(r, false))); }
+// Redraw after a change inside a recipe
+function redraw() { render(); }
 function detailNodes(r, inPane) {
   if (ui.cur !== r.id) { ui.cur = r.id; ui.ver = r.current; ui.cmp = undefined; ui.scale = 1; }
   var v = getV(r, ui.ver) || cur(r), prev = getV(r, v.v - 1);
   var cmpN = ui.cmp === undefined ? (prev ? prev.v : 0) : ui.cmp, cv = cmpN ? getV(r, cmpN) : null;
   var steps = stepsOf(r, v), diff = cv && v.ing && cv.ing && cv.ing.length ? diffIng(cv.ing, v.ing) : null;
-  var full = v.ing && v.ing.length, time = totalTime(steps);
+  var full = v.ing && v.ing.length, time = totalTime(steps), p = progOf(r, v);
 
   var rail = r.versions.length > 1 ? h('div', { class: 'rail', role: 'group', 'aria-label': 'Versions' }, r.versions.slice().sort(function (a, b) { return a.v - b.v; }).map(function (x) {
     return h('button', { class: 'ver', type: 'button', 'aria-pressed': String(x.v === v.v), onclick: function () { ui.ver = x.v; ui.cmp = undefined; redraw(r); } },
       h('b', null, 'Version ' + x.v + (x.v === r.current ? ', latest' : '')), h('span', null, x.label), h('span', null, fmtDate(x.date)));
   })) : null;
-
   var cmpSel = h('select', { id: 'cmp', onchange: function (e) { ui.cmp = +e.target.value; redraw(r); } },
     h('option', { value: 0, selected: !cmpN }, 'Nothing'),
     r.versions.filter(function (x) { return x.v !== v.v; }).map(function (x) { return h('option', { value: x.v, selected: x.v === cmpN }, 'Version ' + x.v + ': ' + x.label); }));
@@ -265,43 +360,44 @@ function detailNodes(r, inPane) {
   var custom = h('input', { type: 'number', min: '0.25', step: '0.25', value: ui.scale, 'aria-label': 'Batch multiplier',
     onchange: function (e) { var n = +e.target.value; if (n > 0) { ui.scale = n; redraw(r); } } });
   var ctrl = full ? h('div', { class: 'ctrl' },
-    [0.5, 1, 2, 3].map(function (s) { return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.scale === s), onclick: function () { ui.scale = s; redraw(r); } }, s === 0.5 ? '½×' : s + '×'); }),
+    h('div', { class: 'seg', role: 'group', 'aria-label': 'Batch size' }, [0.5, 1, 2, 3].map(function (s) { return h('button', { type: 'button', 'aria-pressed': String(ui.scale === s), onclick: function () { ui.scale = s; redraw(r); } }, s === 0.5 ? '½×' : s + '×'); })),
     custom,
     h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.metric), onclick: function () { ui.metric = !ui.metric; save(); redraw(r); } }, 'Metric')) : null;
 
-  var H = inPane ? 'h3' : 'h2', p = progOf(r, v);
+  var fact = function (ic, big, small) { return h('div', { class: 'fact' }, icon(ic), h('b', null, big), h('span', null, small)); };
   return [
     inPane ? null : h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'),
-    h('div', { class: 'dhead' },
-      h('div', null,
+    h('header', { class: 'rhead' },
+      h('div', { class: 'heroimg' }, cover(r, 'hero', photoBtn(r))),
+      h('div', { class: 'rtitle' },
+        h('p', { class: 'kicker' }, r.cat),
         h(inPane ? 'h2' : 'h1', { class: 'title' }, r.title),
+        h('p', { class: 'lede' }, v.changes || r.summary || v.label),
         h('div', { class: 'facts' },
-          h('span', { class: 'tag' }, r.cat),
-          (r.tags || []).map(function (t) { return h('span', { class: 'tag' }, t); }),
-          v.servings ? h('span', { class: 'tag' }, 'Serves ' + fmtQty(v.servings * ui.scale)) : null,
-          time ? h('span', { class: 'tag' }, 'Timed steps: ' + fmtSecs(time)) : null,
-          store.made[r.id] ? h('span', { class: 'tag' }, 'Cooked ' + store.made[r.id] + (store.made[r.id] === 1 ? ' time' : ' times')) : null)),
-      h('div', { class: 'acts' },
-        favBtn(r, function () { redraw(r); }),
-        full ? h('button', { class: 'btn pri cookbtn', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), count(p.step) ? 'Resume cooking' : 'Start cooking') : null,
-        h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
-        h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'))),
-    rail,
-    h('div', { class: 'panel' },
-      h(H, null, v.label),
-      h('div', { class: 'mute' }, 'Version ' + v.v + ', ' + fmtDate(v.date),
-        r.src && /^https:\/\//.test(r.src) ? [' · ', h('a', { href: r.src, target: '_blank', rel: 'noopener' }, 'Open the source chat')] : null),
-      v.changes ? h('p', { style: 'margin:10px 0 0' }, v.changes) : null,
-      r.versions.length > 1 ? h('div', { class: 'ctrl noprint', style: 'margin:12px 0 0' }, h('label', { for: 'cmp', class: 'mute' }, 'Compare with'), cmpSel) : null,
-      diff ? (diff.length ? h('ul', { class: 'diff noprint' }, diff.map(function (d) {
-        return h('li', { class: d.k }, h('span', { class: 'k' }, d.k === 'add' ? 'Added' : d.k === 'del' ? 'Removed' : 'Changed'), d.t);
-      })) : h('p', { class: 'mute noprint' }, 'Same ingredients and amounts.')) : null),
+          time ? fact('clock', fmtSecs(time), 'timed steps') : null,
+          v.servings ? fact('users', fmtQty(v.servings * ui.scale), 'servings') : null,
+          full ? fact('list', String(v.ing.length), 'ingredients') : null,
+          store.made[r.id] ? fact('check', String(store.made[r.id]), store.made[r.id] === 1 ? 'time cooked' : 'times cooked') : null),
+        h('div', { class: 'acts' },
+          full ? h('button', { class: 'btn pri cookbtn', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), count(p.step) ? 'Resume cooking' : 'Start cooking') : null,
+          favBtn(r, function () { redraw(r); }),
+          h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
+          h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'),
+          r.src && /^https:\/\//.test(r.src) ? h('a', { class: 'btn quiet', href: r.src, target: '_blank', rel: 'noopener' }, icon('link'), 'Source chat') : null))),
     !full ? h('div', { class: 'banner' }, h('b', null, 'Summary only. '), r.summary || '', ' The full recipe is in the source chat. Add it here with New version.') : null,
     full ? h('div', { class: 'cols' },
-      h('section', { class: 'panel' }, h(H, null, 'Ingredients'), ctrl, ingChecklist(r, v)),
-      h('section', { class: 'panel' }, h(H, null, 'Method'), stepChecklist(r, v, steps))) : null,
-    v.notes ? h('section', { class: 'panel' }, h(H, null, 'Notes'), h('p', { style: 'margin:0' }, v.notes)) : null,
-    ideasPanel(r, H)];
+      h('section', { class: 'panel ingp' }, h('h2', null, 'Ingredients'), ctrl, ingChecklist(r, v)),
+      h('section', { class: 'panel' }, h('h2', null, 'Method'), stepChecklist(r, v, steps))) : null,
+    v.notes ? h('section', { class: 'panel' }, h('h2', null, 'Notes'), h('p', { style: 'margin:0' }, v.notes)) : null,
+    r.versions.length > 1 ? h('section', { class: 'panel' },
+      h('h2', null, 'Versions'),
+      h('p', { class: 'mute' }, 'Showing version ' + v.v + ', ' + fmtDate(v.date) + ': ' + v.label + '.'),
+      rail,
+      h('div', { class: 'ctrl noprint', style: 'margin:12px 0 0' }, h('label', { for: 'cmp', class: 'mute' }, 'Compare with'), cmpSel),
+      diff ? (diff.length ? h('ul', { class: 'diff noprint' }, diff.map(function (d) {
+        return h('li', { class: d.k }, h('span', { class: 'k' }, d.k === 'add' ? 'Added' : d.k === 'del' ? 'Removed' : 'Changed'), d.t);
+      })) : h('p', { class: 'mute noprint' }, 'Same ingredients and amounts.')) : null) : null,
+    ideasPanel(r)];
 }
 
 /* ---------- cooking checklists ---------- */
@@ -379,12 +475,12 @@ function ideaList(r, compact) {
       h('button', { class: 'btn quiet noprint', type: 'button', onclick: function () { openEditor(r, it); } }, icon('spark'), 'Try this as a new version'));
   }));
 }
-function ideasPanel(r, H) {
+function ideasPanel(r) {
   var s = ideas[r.id], has = s && s.items && s.items.length;
   var err = h('p', { class: 'err', role: 'alert' });
   var btn = sample && db ? h('button', { class: 'btn', type: 'button', onclick: function () { suggest(r, btn, err); } }, icon('spark'), has ? 'Suggest more ideas' : 'Suggest ideas') : null;
   return h('section', { class: 'panel noprint', id: 'ideas' },
-    h(H || 'h2', null, 'Ways to make it better'),
+    h('h2', null, 'Ways to make it better'),
     has && s.forVersion < r.current ? h('p', { class: 'mute' }, 'Written for version ' + s.forVersion + '. Some ideas may already be in the latest version.') : null,
     has ? ideaList(r, false) : h('p', { class: 'mute' }, btn ? 'No ideas yet. Ask Claude for a few specific changes to this version.' : 'No ideas yet.'),
     err, btn);
@@ -609,6 +705,10 @@ function start(d) {
     ideas = {}; snap.docs.forEach(function (x) { ideas[x.id] = x.data(); });
     loaded.ideas = true; refresh();
   }, function () { /* ideas are optional */ });
+  db.collection('photos').onSnapshot(function (snap) {
+    photos = {}; snap.docs.forEach(function (x) { var d = x.data(); if (d.asset) photos[x.id] = d.url || '/_blob/' + d.asset; });
+    refresh();
+  }, function () { /* photos are optional */ });
   db.doc('prefs/me').onSnapshot(function (snap) {
     var d = snap.exists ? snap.data() : {};
     if (!snap.exists && snap.metadata && snap.metadata.fromCache) return;
@@ -618,6 +718,7 @@ function start(d) {
 }
 if (window.claude && window.claude.use) {
   window.claude.use('db').then(start, function () { start(null); });
+  window.claude.use('assets').then(function (x) { assets = x; if (assets && loaded.recipes) refresh(); }, function () {});
   window.claude.use('sample').then(function (x) { sample = x; if (sample && loaded.recipes) refresh(); }, function () {});
 } else start(null);
 })();
