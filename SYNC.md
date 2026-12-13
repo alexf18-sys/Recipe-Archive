@@ -1,6 +1,8 @@
 # Keeping the archive current
 
-Recipes reach `data/recipes.json` from two places.
+The claude.ai "Recipe Archive" artifact is the record of every recipe from your past
+chats. The daily sync copies it here and writes improvement ideas. A data export is
+optional: use it only to catch a chat the artifact missed.
 
 ## 1. The Claude artifact "Recipe Archive"
 
@@ -13,12 +15,15 @@ The scheduled sync copies that database here:
 
 The sync only adds recipes and versions. It never deletes a recipe or a version.
 
-## 2. A claude.ai data export (every chat, ever)
+## 2. Optional: a claude.ai data export
 
-claude.ai: Settings, Privacy, Export data. You get an email with a `.zip`.
+claude.ai: Settings, Privacy, Export data. Nothing is saved anywhere at that point:
+claude.ai later emails you a download link, and the `.zip` lands in your browser's
+Downloads folder when you click it.
 
 - Local: `python3 scripts/import_export.py ~/Downloads/data-*.zip`
-- Scheduled: put the zip in a Google Drive folder named `Recipe Archive exports`.
+- Scheduled: make a Google Drive folder named `Recipe Archive exports` (it does not exist
+  until you create it) and put the zip there.
   The sync imports the newest zip it has not imported yet and records its file id in
   `data/imported_exports.json`.
 
@@ -28,3 +33,14 @@ recipe becomes a new version. An unchanged one is skipped.
 
 Never commit an export. It holds your whole chat history; `.gitignore` blocks `inbox/`,
 `*.zip` and `conversations.json`.
+
+## 3. Improvement ideas
+
+`data/suggestions.json` maps a recipe id to `{forVersion, generated, items: [{title, why, change}]}`.
+The site shows them on each recipe and on the Improve page. Try this opens a new
+version with the change filled in.
+
+The daily sync writes 2 or 3 ideas for every recipe that has none, and rewrites them
+when a recipe's current version is newer than `forVersion`. Ideas must be specific,
+cooking-accurate changes with amounts or times, must not repeat what the current
+version already does, and must never name a chat or anything personal.

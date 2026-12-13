@@ -128,5 +128,18 @@ class Privacy(unittest.TestCase):
             finally:
                 (root / "data" / "recipes.json").write_text(before)
 
+class Suggestions(unittest.TestCase):
+    def test_ideas_match_recipes(self):
+        root = Path(__file__).resolve().parent.parent / "data"
+        recipes = {r["id"]: r for r in json.loads((root / "recipes.json").read_text())}
+        excluded = set(json.loads((root / "exclude.json").read_text()))
+        ideas = json.loads((root / "suggestions.json").read_text())
+        for rid, s in ideas.items():
+            self.assertIn(rid, recipes, rid)
+            self.assertNotIn(rid, excluded)
+            self.assertLessEqual(s["forVersion"], recipes[rid]["current"], rid)
+            for it in s["items"]:
+                self.assertTrue(it["title"] and it["why"] and it["change"], rid)
+
 if __name__ == "__main__":
     unittest.main()
