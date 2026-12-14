@@ -180,6 +180,10 @@ function haystack(r) {
   }).join(' ')).toLowerCase();
 }
 function selected() { var m = location.hash.match(/^#r-(.+)$/); return m && recipes.filter(function (x) { return x.id === m[1]; })[0]; }
+// Two shelves: recipes from chats with Claude, and your own (r.mine), shown under My recipes
+function box() { var r = selected(); return r ? (r.mine ? 'mine' : 'list') : location.hash === '#mine' ? 'mine' : 'list'; }
+function shelf() { var mine = box() === 'mine'; return recipes.filter(function (r) { return !!r.mine === mine; }); }
+function homeHref() { return box() === 'mine' ? '#mine' : '#'; }
 
 /* ---------- covers and photos ---------- */
 // Each dish gets a color cover: [background, ink, the word set large]. Your own photo replaces it.
@@ -253,7 +257,7 @@ function shrink(file) {
 function filtered() {
   var q = ui.q.toLowerCase().trim(), terms = q ? q.split(/\s+/) : [];
   var test = (groups().filter(function (g) { return g[0] === ui.cat; })[0] || groups()[0])[1];
-  var shown = recipes.filter(function (r) {
+  var shown = shelf().filter(function (r) {
     if (!test(r)) return false;
     var hs = haystack(r);
     return terms.every(function (t) { return hs.indexOf(t) >= 0; });
@@ -277,13 +281,13 @@ function toolbar(compact) {
   return h('div', { class: 'tools' + (compact ? ' compact' : '') },
     h('div', { class: 'toolrow' }, h('div', { class: 'searchbox' }, icon('search'), search, compact ? null : h('kbd', { 'aria-hidden': 'true' }, '/')), compact ? null : sort),
     h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' }, groups().map(function (g) {
-      var n = recipes.filter(g[1]).length;
+      var n = shelf().filter(g[1]).length;
       if (!n && g[0] !== 'All' && g[0] !== ui.cat) return null;
       return h('button', { class: 'chip', type: 'button', 'aria-pressed': String(ui.cat === g[0]), onclick: function () { ui.cat = g[0]; render(); } }, g[0], h('span', { class: 'n' }, n));
     })));
 }
 function tonight() {
-  var pool = recipes.filter(function (r) { return !r.partial; });
+  var pool = shelf().filter(function (r) { return !r.partial; });
   if (!pool.length) return null;
   if (ui.pick == null) { var d = today(), n = 0, i; for (i = 0; i < d.length; i++) n = (n * 31 + d.charCodeAt(i)) >>> 0; ui.pick = n; }
   return pool[ui.pick % pool.length];
@@ -309,13 +313,14 @@ function row(r, sel) {
     h('div', { class: 'rt' }, h('a', { class: 't', href: '#r-' + r.id, 'aria-current': on ? 'true' : null }, r.title), metaLine(r)));
 }
 function renderList() {
-  setNav('list');
+  var mine = box() === 'mine', all = shelf();
+  setNav(box());
   var split = isSplit(), sel = split && selected(), shown = filtered();
-  var empty = h('div', { class: 'empty' }, h('p', null, recipes.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
+  var empty = h('div', { class: 'empty' }, h('p', null, all.length ? 'Nothing matches "' + ui.q + '" here.' : 'No recipes yet.'),
     ui.q || ui.cat !== 'All' ? h('button', { class: 'btn', type: 'button', onclick: function () { ui.q = ''; ui.cat = 'All'; render(); } }, 'Show all recipes') : null);
   if (sel) {
     show(h('div', { class: 'splitview' },
-      h('div', { class: 'side' }, h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'), toolbar(true),
+      h('div', { class: 'side' }, h('a', { class: 'back', href: homeHref() }, icon('back'), mine ? 'My recipes' : 'All recipes'), toolbar(true),
         shown.length ? h('ul', { class: 'rows' }, shown.map(function (r) { return row(r, sel); })) : empty),
       h('article', { class: 'pane', 'aria-label': sel.title, 'data-id': sel.id }, detailNodes(sel, true))));
     return;
@@ -331,10 +336,10 @@ function renderList() {
         h('div', { class: 'acts' },
           h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(t, cur(t)); } }, icon('play'), 'Start cooking'),
           h('button', { class: 'btn', type: 'button', onclick: function () { ui.pick = (ui.pick || 0) + 1; render(); } }, icon('shuffle'), 'Another one')))) :
-      h('h1', { class: 'pagetitle' }, 'Recipes'),
+      h('h1', { class: 'pagetitle' }, mine ? 'My recipes' : 'Recipes'),
     h('div', { class: 'listhead' },
       h('div', null, h('h2', null, filtering ? shown.length + (shown.length === 1 ? ' recipe' : ' recipes') : 'All recipes'),
-        h('p', { class: 'mute' }, recipes.length + ' recipes from your chats with Claude, every version kept.')),
+        h('p', { class: 'mute' }, mine ? all.length + ' of your own recipes.' : all.length + ' recipes from your chats with Claude, every version kept.')),
       h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(null); } }, icon('plus'), 'Add a recipe')),
     toolbar(false),
     shown.length ? h('ul', { class: 'grid' }, shown.map(card)) : empty);
@@ -346,7 +351,7 @@ function favBtn(r, after) {
 }
 
 /* ---------- detail ---------- */
-function renderDetail(r) { setNav('list'); show(h('article', { class: 'page' }, detailNodes(r, false))); }
+function renderDetail(r) { setNav(box()); show(h('article', { class: 'page' }, detailNodes(r, false))); }
 // Redraw after a change inside a recipe
 function redraw() { render(); }
 function detailNodes(r, inPane) {
@@ -373,7 +378,7 @@ function detailNodes(r, inPane) {
 
   var fact = function (ic, big, small) { return h('div', { class: 'fact' }, icon(ic), h('b', null, big), h('span', null, small)); };
   return [
-    inPane ? null : h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'),
+    inPane ? null : h('a', { class: 'back', href: homeHref() }, icon('back'), r.mine ? 'My recipes' : 'All recipes'),
     h('header', { class: 'rhead' },
       h('div', { class: 'heroimg' }, cover(r, 'hero', photoBtn(r)), creditLine(r)),
       h('div', { class: 'rtitle' },
@@ -660,7 +665,9 @@ function openEditor(r, idea) {
       var src = f.e_src.value.trim();
       id = slug(f.e_title.value);
       while (recipes.some(function (x) { return x.id === id; })) id += '-2';
-      p = db.doc('recipes/' + id).set({ title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] });
+      var doc = { title: f.e_title.value.trim(), cat: f.e_cat.value, tags: [], src: /^https:\/\//.test(src) ? src : '', srcTitle: '', current: 1, updated: today(), partial: false, versions: [ver] };
+      if (box() === 'mine') doc.mine = true; // added from My recipes
+      p = db.doc('recipes/' + id).set(doc);
     }
     btn.disabled = true; btn.textContent = 'Saving…'; errP.textContent = '';
     p.then(function () {
