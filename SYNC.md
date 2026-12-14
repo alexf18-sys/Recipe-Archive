@@ -16,7 +16,8 @@ database (collection `recipes`).
 3. Tests, then commit `data/recipes.json` only.
 
 The backup only adds recipes and versions. It never deletes a recipe or a version.
-It strips chat titles and drops every id in `data/exclude.json`.
+It strips chat titles and drops every id in `data/exclude.json` and every recipe under
+My recipes (`mine: true`).
 
 This repo is public. Ideas, favorites, cooked counts, tried marks and settings stay in
 the artifact and are never committed.

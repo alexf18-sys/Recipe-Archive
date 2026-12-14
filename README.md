@@ -16,9 +16,10 @@ its weekly recipes-only backup plus the source of the page.
 - On wide screens the open recipe sits beside the list. Ingredients and steps are checklists with progress.
 - Favorites, a "cooked" counter, tried marks, copy as text, dark mode.
 - Add recipes or new versions in the page; they save straight to the artifact's database.
+- My recipes: a separate tab for your own recipes (the 101 from your cooked.wiki profile, or any you add while on that tab). Same recipe page, Start cooking and cook mode.
 
 Favorites, cooked counts, tried marks, the metric setting, ideas and photos sync across devices
-through the artifact's database. None of them are backed up here.
+through the artifact's database. None of them are backed up here. My recipes aren't either, since this repo is public.
 
 ## Files
 
