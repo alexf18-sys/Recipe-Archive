@@ -349,6 +349,121 @@
  {
   "cat": "Mains",
   "current": 1,
+  "partial": false,
+  "src": "https://claude.ai/chat/8fc65876-598b-3ab2-aa9e-d54c2127c482",
+  "srcTitle": "",
+  "summary": "Lean eye of round, about 35 g protein per serving (estimate).",
+  "tags": [
+   "beef",
+   "roast",
+   "glp-1"
+  ],
+  "title": "Beef roast with potatoes (GLP-1 friendly)",
+  "updated": "2026-12-21",
+  "versions": [
+   {
+    "changes": "First version.",
+    "date": "2026-12-21",
+    "ing": [
+     [
+      2,
+      "lb",
+      "eye of round roast"
+     ],
+     [
+      1.5,
+      "lb",
+      "baby potatoes, halved"
+     ],
+     [
+      4,
+      "",
+      "carrots, cut in chunks"
+     ],
+     [
+      1,
+      "lb",
+      "green beans, trimmed"
+     ],
+     [
+      1.5,
+      "tbsp",
+      "olive oil"
+     ],
+     [
+      1,
+      "tbsp",
+      "Dijon mustard"
+     ],
+     [
+      3,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tsp",
+      "dried rosemary"
+     ],
+     [
+      1.5,
+      "tsp",
+      "salt"
+     ],
+     [
+      1,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      1,
+      "cup",
+      "low-sodium beef broth"
+     ]
+    ],
+    "label": "GLP-1 Friendly Beef Roast with Potatoes",
+    "notes": "",
+    "servings": 6,
+    "steps": [
+     [
+      "Prep",
+      "Heat oven to 375°F. Rub the roast with the mustard, garlic, rosemary, pepper and most of the salt.",
+      0
+     ],
+     [
+      "Arrange pan",
+      "Toss the potatoes and carrots with the olive oil and the remaining salt. Spread on a sheet pan with the roast in the middle.",
+      0
+     ],
+     [
+      "Roast",
+      "Roast for 30 minutes.",
+      1800
+     ],
+     [
+      "Add beans",
+      "Add the green beans. Roast until the beef reads 140–145°F, about 15–30 minutes more. Start checking early.",
+      900
+     ],
+     [
+      "Rest",
+      "Rest the beef until it reaches at least 145°F. Return the vegetables to the oven if they need more time.",
+      900
+     ],
+     [
+      "Slice and serve",
+      "Warm the broth with the pan juices. Slice the beef very thin against the grain and spoon the broth over it.",
+      0
+     ]
+    ],
+    "v": 1
+   }
+  ],
+  "id": "beef-roast-with-potatoes"
+ },
+ {
+  "cat": "Mains",
+  "current": 1,
   "partial": true,
   "src": "https://claude.ai/chat/d11fab80-d014-4575-9f75-b7895bbf6c78",
   "srcTitle": "",
@@ -695,6 +810,238 @@
    }
   ],
   "id": "chicken-soup"
+ },
+ {
+  "cat": "Mains",
+  "current": 2,
+  "partial": false,
+  "src": "https://claude.ai/chat/8fc65876-598b-3ab2-aa9e-d54c2127c482",
+  "srcTitle": "",
+  "summary": "About 40 g protein per serving (estimate), with a lighter homemade sauce.",
+  "tags": [
+   "chicken",
+   "stir fry",
+   "glp-1"
+  ],
+  "title": "Chicken teriyaki stir fry (GLP-1 friendly)",
+  "updated": "2026-12-21",
+  "versions": [
+   {
+    "changes": "First version.",
+    "date": "2026-12-21",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "boneless skinless chicken breast, thinly sliced"
+     ],
+     [
+      4,
+      "cup",
+      "broccoli florets"
+     ],
+     [
+      1,
+      "",
+      "red bell pepper, sliced"
+     ],
+     [
+      2,
+      "cup",
+      "snap peas"
+     ],
+     [
+      0.25,
+      "cup",
+      "low-sodium soy sauce"
+     ],
+     [
+      0.25,
+      "cup",
+      "water"
+     ],
+     [
+      1,
+      "tbsp",
+      "honey"
+     ],
+     [
+      1,
+      "tbsp",
+      "rice vinegar"
+     ],
+     [
+      2,
+      "tsp",
+      "cornstarch"
+     ],
+     [
+      2,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tsp",
+      "grated fresh ginger"
+     ],
+     [
+      1,
+      "tbsp",
+      "avocado or olive oil"
+     ],
+     [
+      2,
+      "cup",
+      "cooked brown rice"
+     ]
+    ],
+    "label": "GLP-1 Friendly Chicken Teriyaki Stir Fry",
+    "notes": "Cauliflower rice works if you want it lighter.",
+    "servings": 4,
+    "steps": [
+     [
+      "Mix sauce",
+      "Whisk the soy sauce, water, honey, rice vinegar, cornstarch, garlic and ginger.",
+      0
+     ],
+     [
+      "Cook chicken",
+      "Heat half of the oil in a large skillet over medium-high. Cook the chicken until it reaches 165°F, then remove.",
+      360
+     ],
+     [
+      "Cook vegetables",
+      "Add the remaining oil, broccoli, bell pepper and snap peas with a splash of water. Stir fry until crisp-tender.",
+      300
+     ],
+     [
+      "Sauce it",
+      "Return the chicken, pour in the sauce and simmer until glossy.",
+      120
+     ],
+     [
+      "Serve",
+      "Serve over the brown rice, about 1/2 cup per person.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Adds 2 cups of green beans, which go in about 3 minutes before the other vegetables.",
+    "date": "2026-12-21",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "boneless skinless chicken breast, thinly sliced"
+     ],
+     [
+      4,
+      "cup",
+      "broccoli florets"
+     ],
+     [
+      1,
+      "",
+      "red bell pepper, sliced"
+     ],
+     [
+      2,
+      "cup",
+      "snap peas"
+     ],
+     [
+      2,
+      "cup",
+      "green beans, trimmed and cut in 2-inch pieces"
+     ],
+     [
+      0.25,
+      "cup",
+      "low-sodium soy sauce"
+     ],
+     [
+      0.25,
+      "cup",
+      "water"
+     ],
+     [
+      1,
+      "tbsp",
+      "honey"
+     ],
+     [
+      1,
+      "tbsp",
+      "rice vinegar"
+     ],
+     [
+      2,
+      "tsp",
+      "cornstarch"
+     ],
+     [
+      2,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      2,
+      "tsp",
+      "grated fresh ginger"
+     ],
+     [
+      1,
+      "tbsp",
+      "avocado or olive oil"
+     ],
+     [
+      2,
+      "cup",
+      "cooked brown rice"
+     ]
+    ],
+    "label": "With green beans",
+    "notes": "Cauliflower rice works if you want it lighter.",
+    "servings": 4,
+    "steps": [
+     [
+      "Mix sauce",
+      "Whisk the soy sauce, water, honey, rice vinegar, cornstarch, garlic and ginger.",
+      0
+     ],
+     [
+      "Cook chicken",
+      "Heat half of the oil in a large skillet over medium-high. Cook the chicken until it reaches 165°F, then remove.",
+      360
+     ],
+     [
+      "Start green beans",
+      "Add the remaining oil, the green beans and a splash of water. Cover and cook.",
+      180
+     ],
+     [
+      "Cook other vegetables",
+      "Add the broccoli, bell pepper and snap peas. Stir fry until crisp-tender.",
+      300
+     ],
+     [
+      "Sauce it",
+      "Return the chicken, pour in the sauce and simmer until glossy.",
+      120
+     ],
+     [
+      "Serve",
+      "Serve over the brown rice, about 1/2 cup per person.",
+      0
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "chicken-teriyaki-stir-fry"
  },
  {
   "cat": "Rice & sides",
