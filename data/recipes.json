@@ -1385,7 +1385,7 @@
  },
  {
   "cat": "Salsa & sauces",
-  "current": 2,
+  "current": 3,
   "partial": false,
   "src": "https://claude.ai/chat/54ad9ac3-f6ed-4fe6-ad7c-a5395d0e8fcc",
   "srcTitle": "",
@@ -1395,7 +1395,7 @@
    "enchiladas"
   ],
   "title": "Green enchilada sauce",
-  "updated": "2026-11-27",
+  "updated": "2026-12-25",
   "versions": [
    {
     "changes": "First version. Makes about 4 cups, enough for one 9x13 pan.",
@@ -1584,6 +1584,128 @@
     "servings": 8,
     "stepsSame": 1,
     "v": 2
+   },
+   {
+    "changes": "Frying already happens after blending in the recipe, so I kept that step and used the idea's 10-minute stirred simmer in place of the 5-minute fry, with a spatter warning. The 'write down the method' idea is already how the recipe is laid out, so no change was needed there beyond making sure pepitas are blended in (they were missing from the blend step). Half the cilantro is now blended before frying and the other half is blended into the finished sauce off the heat.",
+    "date": "2026-12-25",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "tomatillos, husked and rinsed"
+     ],
+     [
+      1,
+      "",
+      "poblano pepper"
+     ],
+     [
+      1,
+      "cup",
+      "roasted Hatch green chiles (frozen or canned whole)"
+     ],
+     [
+      2,
+      "",
+      "jalapenos or serranos"
+     ],
+     [
+      1,
+      "",
+      "medium white onion, thickly sliced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, unpeeled"
+     ],
+     [
+      1,
+      "cup",
+      "packed cilantro leaves and tender stems, divided in half (half blended before frying, half blended in at the end)"
+     ],
+     [
+      1.5,
+      "cup",
+      "homemade or low-sodium stock"
+     ],
+     [
+      2,
+      "tbsp",
+      "lard or neutral oil"
+     ],
+     [
+      0.25,
+      "cup",
+      "toasted pepitas"
+     ],
+     [
+      1,
+      "tsp",
+      "whole cumin seed, toasted and ground"
+     ],
+     [
+      1,
+      "tsp",
+      "dried Mexican oregano"
+     ],
+     [
+      1,
+      "tsp",
+      "kosher salt to start"
+     ],
+     [
+      1,
+      "tbsp",
+      "lime juice, added after tasting"
+     ]
+    ],
+    "label": "Hatch chile and pepita green enchilada sauce",
+    "notes": "Pepitas make it thicker and closer to a mole verde; thin with extra stock. Skip them for a clean, bright sauce. Adding cilantro at the end keeps a fresher green flavor and color.",
+    "servings": 8,
+    "steps": [
+     [
+      "Char the vegetables",
+      "Broil tomatillos, poblanos, chiles, onion and garlic on a sheet pan until blackened in spots, then flip.",
+      420
+     ],
+     [
+      "Char the second side",
+      "Broil until tomatillos are soft and poblano skins blistered.",
+      360
+     ],
+     [
+      "Steam and peel",
+      "Cover the poblanos in a bowl, then peel and seed. Stem the chiles, peel the garlic.",
+      600
+     ],
+     [
+      "Blend",
+      "Blend vegetables and pan juices with half of the cilantro, the pepitas, cumin, oregano, salt and a third of the broth.",
+      0
+     ],
+     [
+      "Fry the sauce",
+      "Heat the lard until shimmering, carefully pour in the blended sauce (it will spatter) and simmer for 10 minutes, stirring, until it darkens and thickens.",
+      600
+     ],
+     [
+      "Simmer",
+      "Add remaining broth and simmer until it lightly coats a spoon.",
+      900
+     ],
+     [
+      "Add the remaining cilantro",
+      "Take the pot off the heat and blend the remaining cilantro into the finished sauce.",
+      0
+     ],
+     [
+      "Season",
+      "Off heat, stir in lime juice and adjust salt.",
+      0
+     ]
+    ],
+    "v": 3
    }
   ],
   "id": "green-enchilada-sauce"
