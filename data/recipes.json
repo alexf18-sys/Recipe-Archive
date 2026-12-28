@@ -520,6 +520,328 @@
   "id": "cake-fudge-icing"
  },
  {
+  "cat": "Soups",
+  "current": 2,
+  "partial": false,
+  "src": "",
+  "srcTitle": "",
+  "summary": "Seared chicken breast, browned mirepoix and boxed broth. Version 1 is the quicker weeknight one (about 1 hour); version 2 builds a deeper broth.",
+  "tags": [
+   "chicken",
+   "noodles",
+   "mirepoix"
+  ],
+  "title": "Chicken breast noodle soup",
+  "updated": "2026-12-27",
+  "versions": [
+   {
+    "changes": "First version.",
+    "date": "2026-12-27",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "boneless skinless chicken breasts"
+     ],
+     [
+      1.5,
+      "tsp",
+      "kosher salt, divided, plus more to taste"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      1,
+      "tbsp",
+      "olive oil"
+     ],
+     [
+      2,
+      "tbsp",
+      "unsalted butter"
+     ],
+     [
+      1,
+      "",
+      "large yellow onion, diced"
+     ],
+     [
+      3,
+      "",
+      "carrots, diced"
+     ],
+     [
+      3,
+      "",
+      "celery stalks, diced"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      1,
+      "tsp",
+      "dried thyme"
+     ],
+     [
+      8,
+      "cup",
+      "low-sodium chicken broth"
+     ],
+     [
+      1,
+      "",
+      "packet (1/4 oz) unflavored gelatin (optional)"
+     ],
+     [
+      2,
+      "",
+      "bay leaves"
+     ],
+     [
+      6,
+      "oz",
+      "wide egg noodles"
+     ],
+     [
+      1,
+      "tbsp",
+      "fresh lemon juice"
+     ],
+     [
+      0.25,
+      "cup",
+      "chopped fresh parsley"
+     ],
+     [
+      2,
+      "tbsp",
+      "chopped fresh dill"
+     ]
+    ],
+    "label": "Chicken Breast Noodle Soup with Mirepoix",
+    "notes": "4 to 5 cups of frozen or pre-diced mirepoix works in place of the onion, carrots and celery; cook off the extra water before browning. For leftovers, cook the noodles separately and add them per bowl. Keeps 3 to 4 days; freeze without noodles up to 3 months.",
+    "servings": 6,
+    "steps": [
+     [
+      "Season the chicken",
+      "Pat the chicken dry and season with the pepper and 1 teaspoon of the salt. If using gelatin, sprinkle it over 1 cup of the cold broth and set aside.",
+      0
+     ],
+     [
+      "Sear one side",
+      "Heat the oil in a Dutch oven over medium-high. Brown the chicken on one side only, then move it to a plate. It will still be raw inside.",
+      300
+     ],
+     [
+      "Cook the mirepoix",
+      "Reduce to medium. Add the butter, onion, carrots, celery and remaining salt. Cook, scraping up the browned bits, until soft and lightly golden.",
+      600
+     ],
+     [
+      "Bloom the aromatics",
+      "Stir in the garlic and thyme until fragrant.",
+      60
+     ],
+     [
+      "Poach gently",
+      "Add all the broth and the bay leaves and bring to a bare simmer. Return the chicken and its juices. Simmer gently, never boiling, until the thickest part reads 165°F. Start checking at 10 minutes.",
+      720
+     ],
+     [
+      "Rest and shred",
+      "Rest the chicken on a clean plate, then shred or cube it.",
+      300
+     ],
+     [
+      "Cook the noodles",
+      "Bring the soup to a boil and cook the noodles until just shy of tender. Remove the bay leaves.",
+      360
+     ],
+     [
+      "Finish",
+      "Off the heat, stir in the chicken, lemon juice, parsley and dill. Taste and add salt.",
+      0
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "Chicken is pounded even and salted 30 minutes ahead, then poached below a simmer. Mirepoix is split: half browned hard and partly blended into the broth, half added late for bite. Adds tomato paste, soy sauce and an optional Parmesan rind. Shredded chicken is dressed with lemon, oil and herbs before it goes back in.",
+    "date": "2026-12-27",
+    "ing": [
+     [
+      1.5,
+      "lb",
+      "boneless skinless chicken breasts"
+     ],
+     [
+      1.5,
+      "tsp",
+      "kosher salt, divided, plus more to taste"
+     ],
+     [
+      2,
+      "tbsp",
+      "olive oil, divided"
+     ],
+     [
+      2,
+      "tbsp",
+      "unsalted butter"
+     ],
+     [
+      1,
+      "",
+      "large yellow onion, diced"
+     ],
+     [
+      4,
+      "",
+      "carrots, diced, divided in half"
+     ],
+     [
+      4,
+      "",
+      "celery stalks, diced, divided in half"
+     ],
+     [
+      4,
+      "",
+      "garlic cloves, minced"
+     ],
+     [
+      1,
+      "tbsp",
+      "tomato paste"
+     ],
+     [
+      1,
+      "tsp",
+      "dried thyme"
+     ],
+     [
+      0.5,
+      "tsp",
+      "black pepper"
+     ],
+     [
+      8,
+      "cup",
+      "low-sodium chicken broth"
+     ],
+     [
+      1,
+      "",
+      "packet (1/4 oz) unflavored gelatin (optional)"
+     ],
+     [
+      1,
+      "tbsp",
+      "soy sauce"
+     ],
+     [
+      2,
+      "",
+      "bay leaves"
+     ],
+     [
+      1,
+      "",
+      "Parmesan rind (optional)"
+     ],
+     [
+      6,
+      "oz",
+      "wide egg noodles"
+     ],
+     [
+      1,
+      "",
+      "lemon, zested and juiced"
+     ],
+     [
+      0.25,
+      "cup",
+      "chopped fresh parsley"
+     ],
+     [
+      2,
+      "tbsp",
+      "chopped fresh dill"
+     ]
+    ],
+    "label": "Deeper broth, two-stage mirepoix",
+    "notes": "About 1 hour 45 minutes, including the 30-minute salt. Frozen mirepoix works for the browned half; use fresh carrots and celery for the second half. For leftovers, cook the noodles separately and add them per bowl. Keeps 3 to 4 days; freeze without noodles up to 3 months.",
+    "servings": 6,
+    "steps": [
+     [
+      "Pound and salt the chicken",
+      "Pound the chicken to an even 3/4 inch thick and season with 1 teaspoon of the salt. Refrigerate 30 minutes, or up to 24 hours. If using gelatin, sprinkle it over 1 cup of the cold broth.",
+      1800
+     ],
+     [
+      "Sear one side",
+      "Pat the chicken dry. Heat 1 tablespoon of the oil in a Dutch oven over medium-high. Brown one side only, then move the chicken to a plate. It will still be raw inside, so refrigerate it until poaching.",
+      300
+     ],
+     [
+      "Brown the first half",
+      "Reduce to medium. Add the butter, all the onion, half the carrots and celery, and the remaining salt. Cook until deeply golden, adding a splash of water if the bottom gets too dark.",
+      840
+     ],
+     [
+      "Toast the paste and spices",
+      "Stir in the garlic, tomato paste, thyme and pepper until the paste darkens to brick red.",
+      120
+     ],
+     [
+      "Deglaze and blend",
+      "Add 1 cup of plain broth and scrape the pot clean. Blend about 1 cup of the vegetables with that liquid until smooth, venting the lid for steam, and return it to the pot.",
+      0
+     ],
+     [
+      "Build the broth",
+      "Add the remaining broth, gelatin mixture, soy sauce, bay leaves and Parmesan rind. Simmer partly covered.",
+      900
+     ],
+     [
+      "Poach low and slow",
+      "Lower the heat until the broth steams but does not bubble, 170 to 180°F. Submerge the chicken, cover, and cook until the thickest part reads 165°F. Start checking at 10 minutes.",
+      900
+     ],
+     [
+      "Shred and dress",
+      "Rest the chicken on a clean plate 5 minutes, then shred into large pieces. Toss with 1 tablespoon of the lemon juice, the remaining oil and half the herbs.",
+      300
+     ],
+     [
+      "Add the second half",
+      "Bring the soup to a boil and cook the reserved carrots and celery.",
+      240
+     ],
+     [
+      "Cook the noodles",
+      "Add the noodles and cook until just shy of tender.",
+      360
+     ],
+     [
+      "Finish",
+      "Off the heat, remove the bay leaves and rind. Stir in the chicken, lemon zest and remaining herbs. Taste, then add salt or more lemon juice.",
+      0
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "chicken-breast-noodle-soup"
+ },
+ {
   "cat": "Mains",
   "current": 1,
   "partial": true,
