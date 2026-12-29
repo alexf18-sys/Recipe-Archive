@@ -216,7 +216,7 @@ function photoBtn(r) {
   if (!assets || !db) return null;
   var input = h('input', { type: 'file', accept: 'image/*', hidden: true });
   var has = !!photos[r.id];
-  var btn = h('button', { class: 'btn glass', type: 'button', onclick: function () { input.click(); } }, icon('camera'), has ? 'Change photo' : 'Add photo');
+  var btn = h('button', { class: 'btn', type: 'button', onclick: function () { input.click(); } }, icon('camera'), has ? 'Change photo' : 'Add photo');
   input.addEventListener('change', function () {
     var f = input.files && input.files[0];
     if (!f) return;
@@ -227,7 +227,7 @@ function photoBtn(r) {
         function (e) { btn.disabled = false; btn.lastChild.textContent = has ? 'Change photo' : 'Add photo'; toast((e && e.message) || 'Could not save the photo.'); });
   });
   return h('div', { class: 'photoacts' }, input, btn,
-    has ? h('button', { class: 'btn glass', type: 'button', onclick: function () {
+    has ? h('button', { class: 'btn quiet', type: 'button', onclick: function () {
       db.doc('photos/' + r.id).delete().then(function () { toast('Photo removed'); }, function () { toast('Could not remove the photo.'); });
     } }, 'Remove') : null);
 }
@@ -296,11 +296,23 @@ function metaLine(r) {
     t ? h('span', null, icon('clock'), fmtSecs(t)) : null,
     r.versions.length > 1 ? h('span', null, icon('layers'), r.versions.length + ' versions') : null);
 }
+// A recipe can be cooked once it has ingredients; steps are optional
+function canCook(r, v) { return !!(v.ing && v.ing.length); }
+function cookLabel(r, v) { var p = progOf(r, v); return count(p.step) || count(p.ing) ? 'Resume cooking' : 'Start cooking'; }
+function cookBtn(r, v, cls) {
+  return canCook(r, v) ? h('button', { class: 'btn pri cookbtn ' + (cls || ''), type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), cookLabel(r, v)) : null;
+}
+function ingNames(v) {
+  return (v.ing || []).map(function (t) { return t[2].replace(/\(.*?\)/g, '').split(',')[0].trim(); }).filter(Boolean).join(' · ');
+}
 function card(r) {
+  var v = cur(r);
   return h('li', { class: 'card' },
     h('div', { class: 'cardimg' }, cover(r), favBtn(r, function () { render(); })),
     h('a', { class: 't', href: '#r-' + r.id }, r.title),
-    metaLine(r));
+    metaLine(r),
+    h('p', { class: 'ingpre' }, canCook(r, v) ? ingNames(v) : r.summary || v.label),
+    cookBtn(r, v, 'sm'));
 }
 function row(r, sel) {
   var on = sel && sel.id === r.id;
@@ -328,8 +340,9 @@ function renderList() {
         h('p', { class: 'kicker' }, 'Cook tonight'),
         h('h1', null, h('a', { href: '#r-' + t.id }, t.title)),
         metaLine(t),
+        h('p', { class: 'ingpre' }, ingNames(cur(t))),
         h('div', { class: 'acts' },
-          h('button', { class: 'btn pri', type: 'button', onclick: function () { cookMode(t, cur(t)); } }, icon('play'), 'Start cooking'),
+          cookBtn(t, cur(t)),
           h('button', { class: 'btn', type: 'button', onclick: function () { ui.pick = (ui.pick || 0) + 1; render(); } }, icon('shuffle'), 'Another one')))) :
       h('h1', { class: 'pagetitle' }, 'Recipes'),
     h('div', { class: 'listhead' },
@@ -354,7 +367,7 @@ function detailNodes(r, inPane) {
   var v = getV(r, ui.ver) || cur(r), prev = getV(r, v.v - 1);
   var cmpN = ui.cmp === undefined ? (prev ? prev.v : 0) : ui.cmp, cv = cmpN ? getV(r, cmpN) : null;
   var steps = stepsOf(r, v), diff = cv && v.ing && cv.ing && cv.ing.length ? diffIng(cv.ing, v.ing) : null;
-  var full = v.ing && v.ing.length, time = totalTime(steps), p = progOf(r, v);
+  var full = v.ing && v.ing.length, time = totalTime(steps);
 
   var rail = r.versions.length > 1 ? h('div', { class: 'rail', role: 'group', 'aria-label': 'Versions' }, r.versions.slice().sort(function (a, b) { return a.v - b.v; }).map(function (x) {
     return h('button', { class: 'ver', type: 'button', 'aria-pressed': String(x.v === v.v), onclick: function () { ui.ver = x.v; ui.cmp = undefined; redraw(r); } },
@@ -375,26 +388,28 @@ function detailNodes(r, inPane) {
   return [
     inPane ? null : h('a', { class: 'back', href: '#' }, icon('back'), 'All recipes'),
     h('header', { class: 'rhead' },
-      h('div', { class: 'heroimg' }, cover(r, 'hero', photoBtn(r)), creditLine(r)),
+      h('div', { class: 'heroimg' }, cover(r, 'hero'), creditLine(r)),
       h('div', { class: 'rtitle' },
         h('p', { class: 'kicker' }, r.cat),
         h(inPane ? 'h2' : 'h1', { class: 'title' }, r.title),
-        h('p', { class: 'lede' }, v.changes || r.summary || v.label),
+        h('p', { class: 'lede' }, v.changes || r.summary || v.label)),
+      h('div', { class: 'rbody' },
         h('div', { class: 'facts' },
           time ? fact('clock', fmtSecs(time), 'timed steps') : null,
           v.servings ? fact('users', fmtQty(v.servings * ui.scale), 'servings') : null,
           full ? fact('list', String(v.ing.length), 'ingredients') : null,
           store.made[r.id] ? fact('check', String(store.made[r.id]), store.made[r.id] === 1 ? 'time cooked' : 'times cooked') : null),
         h('div', { class: 'acts' },
-          full ? h('button', { class: 'btn pri cookbtn', type: 'button', onclick: function () { cookMode(r, v); } }, icon('play'), count(p.step) ? 'Resume cooking' : 'Start cooking') : null,
+          cookBtn(r, v),
           favBtn(r, function () { redraw(r); }),
           h('button', { class: 'btn', type: 'button', onclick: function () { copy(recipeText(r, v, ui.scale)); } }, icon('copy'), 'Copy'),
           h('button', { class: 'btn', type: 'button', onclick: function () { openEditor(r); } }, icon('plus'), 'New version'),
+          photoBtn(r),
           r.src && /^https:\/\//.test(r.src) ? h('a', { class: 'btn quiet', href: r.src, target: '_blank', rel: 'noopener' }, icon('link'), 'Source chat') : null))),
     !full ? h('div', { class: 'banner' }, h('b', null, 'Summary only. '), r.summary || '', ' The full recipe is in the source chat. Add it here with New version.') : null,
     full ? h('div', { class: 'cols' },
       h('section', { class: 'panel ingp' }, h('h2', null, 'Ingredients'), ctrl, ingChecklist(r, v)),
-      h('section', { class: 'panel' }, h('h2', null, 'Method'), stepChecklist(r, v, steps))) : null,
+      steps.length ? h('section', { class: 'panel' }, h('h2', null, 'Method'), stepChecklist(r, v, steps)) : null) : null,
     v.notes ? h('section', { class: 'panel' }, h('h2', null, 'Notes'), h('p', { style: 'margin:0' }, v.notes)) : null,
     r.versions.length > 1 ? h('section', { class: 'panel' },
       h('h2', null, 'Versions'),
@@ -424,17 +439,18 @@ function progLine(total, done, noun, onClear) {
 function ingChecklist(r, v, pre) {
   var p = progOf(r, v), boxes = [];
   var line = progLine(v.ing.length, function () { return count(p.ing); }, 'gathered', function () {
-    p.ing = {}; keepProg(); boxes.forEach(function (b) { b.checked = false; }); line.paint();
+    p.ing = {}; keepProg(); boxes.forEach(function (b) { b.checked = false; }); line.paint(); paintCookBtn(r, v);
   });
   var list = h('ul', { class: 'ing' }, v.ing.map(function (t, i) {
     var id = (pre || 'i') + '-' + r.id + '-' + i, box = h('input', { type: 'checkbox', id: id, checked: !!p.ing[i] });
-    box.addEventListener('change', function () { if (box.checked) p.ing[i] = 1; else delete p.ing[i]; keepProg(); line.paint(); });
+    box.addEventListener('change', function () { if (box.checked) p.ing[i] = 1; else delete p.ing[i]; keepProg(); line.paint(); paintCookBtn(r, v); });
     boxes.push(box);
     return h('li', null, h('label', { for: id }, box, h('span', null, h('b', null, qtyUnit(t, ui.scale)), ' ', t[2])));
   }));
   line.paint();
   return [line, list];
 }
+function paintCookBtn(r, v) { var cb = root.querySelector('.rhead .cookbtn'); if (cb) cb.lastChild.textContent = cookLabel(r, v); }
 function stepChecklist(r, v, steps) {
   var p = progOf(r, v), items = [], finish;
   function paintAll() {
@@ -445,8 +461,7 @@ function stepChecklist(r, v, steps) {
     });
     items.forEach(function (li, i) { li.classList.toggle('now', i === next && count(p.step) > 0); });
     finish.hidden = count(p.step) !== steps.length;
-    var cb = root.querySelector('.cookbtn');
-    if (cb) cb.lastChild.textContent = count(p.step) ? 'Resume cooking' : 'Start cooking';
+    paintCookBtn(r, v);
     line.paint();
   }
   var line = progLine(steps.length, function () { return count(p.step); }, 'steps done', function () { p.step = {}; keepProg(); paintAll(); });
@@ -520,7 +535,11 @@ function renderImprove() {
     h('section', { class: 'hero' }, h('div', null, h('h1', null, 'Make them better'),
       h('p', { class: 'mute' }, total ? total + ' ideas for ' + list.length + ' recipes. You have tried ' + tried + '. Choose Try this to start a new version with the change filled in.' : ''))),
     list.length ? h('div', null, list.map(function (r) {
-      return h('section', { class: 'panel' }, h('h2', null, h('a', { href: '#r-' + r.id, style: 'color:inherit' }, r.title)), ideaList(r, true));
+      return h('section', { class: 'panel' },
+        h('div', { class: 'mini' }, cover(r, 'thumb'),
+          h('div', { class: 'rt' }, h('h2', null, h('a', { href: '#r-' + r.id }, r.title)), metaLine(r)),
+          cookBtn(r, cur(r))),
+        ideaList(r, true));
     })) : h('div', { class: 'empty' }, h('p', null, 'No ideas yet. Open a recipe and choose Suggest ideas.')));
 }
 
@@ -553,35 +572,59 @@ function ding(label) {
 }
 
 /* ---------- cook mode ---------- */
+// Gather the ingredients first, then one step at a time; progress is kept per recipe version
 function cookMode(r, v) {
-  var steps = stepsOf(r, v), p = progOf(r, v), i = 0, lock = null, el, showIng = false;
-  while (p.step[i] && i < steps.length - 1) i++;
+  var steps = stepsOf(r, v), p = progOf(r, v), lock = null, el, showIng = false;
+  var gather = v.ing && v.ing.length ? 1 : 0, n = gather + steps.length;
+  var i = gather && !count(p.step) && count(p.ing) < v.ing.length ? 0 : gather;
+  while (i >= gather && i < n - 1 && p.step[i - gather]) i++;
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }, function () {});
-  function close() { if (lock) lock.release(); el.remove(); document.removeEventListener('keydown', key); redraw(r); }
-  function key(e) { if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close(); }
-  function go(d) { if (d > 0) { p.step[i] = 1; keepProg(); } i = Math.min(steps.length - 1, Math.max(0, i + d)); paint(); }
+  function close() { if (lock) lock.release(); el.remove(); document.removeEventListener('keydown', key); document.body.classList.remove('locked'); redraw(r); }
+  function finish() { close(); markCooked(r, v); }
+  function key(e) {
+    if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+    if (e.key === 'ArrowRight') go(1); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'Escape') close();
+  }
+  function go(d) { if (d > 0 && i >= gather) { p.step[i - gather] = 1; keepProg(); } jump(i + d); }
+  function jump(to) { i = Math.min(n - 1, Math.max(0, to)); paint(); var b = el.querySelector('footer .pri'); if (b) b.focus({ preventScroll: true }); }
+  function toggleDone() { var k = i - gather; if (p.step[k]) delete p.step[k]; else p.step[k] = 1; keepProg(); paint(); }
   function paint() {
-    var s = steps[i], last = i === steps.length - 1;
-    el.classList.toggle('with-ing', showIng);
+    var k = i - gather, s = k >= 0 ? steps[k] : null, last = i === n - 1, doneN = count(p.step);
+    var segs = [];
+    if (gather) segs.push(h('button', { type: 'button', class: 'seg-i' + (count(p.ing) === v.ing.length ? ' done' : '') + (i === 0 ? ' now' : ''), 'aria-label': 'Ingredients', 'aria-current': i === 0 ? 'step' : null, onclick: function () { jump(0); } }, h('i')));
+    steps.forEach(function (x, j) {
+      segs.push(h('button', { type: 'button', class: 'seg-i' + (p.step[j] ? ' done' : '') + (j === k ? ' now' : ''), 'aria-label': 'Step ' + (j + 1) + (p.step[j] ? ', done' : ''), 'aria-current': j === k ? 'step' : null, onclick: function () { jump(j + gather); } }, h('i')));
+    });
+    el.classList.toggle('with-ing', showIng && !!s);
     el.replaceChildren(h('div', { style: 'display:contents' },
       h('header', null, h('b', null, r.title), h('div', { class: 'acts' },
-        h('button', { class: 'btn', type: 'button', 'aria-expanded': String(showIng), onclick: function () { showIng = !showIng; paint(); } }, icon('list'), 'Ingredients'),
+        s && gather ? h('button', { class: 'btn', type: 'button', 'aria-expanded': String(showIng), onclick: function () { showIng = !showIng; paint(); } }, icon('list'), 'Ingredients') : null,
         h('button', { class: 'btn', type: 'button', onclick: close }, 'Exit'))),
-      showIng ? h('aside', { class: 'cing panel', 'aria-label': 'Ingredients' }, ingChecklist(r, v, 'c')) : null,
-      h('div', { class: 'stage' },
-        h('div', { class: 'num' }, (i + 1) + ' of ' + steps.length),
-        s[0] ? h('h2', { style: 'font-size:28px;margin-top:12px' }, s[0]) : null,
+      h('div', { class: 'cprog' },
+        h('div', { class: 'segs', role: 'group', 'aria-label': 'Progress' }, segs),
+        h('p', { class: 'mute' }, steps.length ? (doneN === steps.length ? 'All ' : doneN + ' of ') + steps.length + ' steps done' : count(p.ing) + ' of ' + v.ing.length + ' ingredients gathered')),
+      s && showIng ? h('aside', { class: 'cing panel', 'aria-label': 'Ingredients' }, ingChecklist(r, v, 'c')) : null,
+      s ? h('div', { class: 'stage' },
+        h('div', { class: 'num' }, 'Step ' + (k + 1) + ' of ' + steps.length),
+        s[0] ? h('h2', null, s[0]) : null,
         h('div', { class: 'txt' }, s[1]),
-        s[2] ? h('div', { style: 'margin-top:20px' }, timerBtn(s)) : null),
+        h('div', { class: 'acts stepacts' },
+          h('button', { class: 'chip', type: 'button', 'aria-pressed': String(!!p.step[k]), onclick: toggleDone }, icon('check'), p.step[k] ? 'Done' : 'Mark done'),
+          s[2] ? timerBtn(s) : null)) :
+        h('div', { class: 'stage gather' },
+          h('div', { class: 'num' }, steps.length ? 'Before you start' : 'Ingredients'),
+          h('h2', null, 'Gather your ingredients'),
+          h('div', { class: 'panel' }, ingChecklist(r, v, 'g'))),
       h('footer', null,
         h('button', { class: 'btn', type: 'button', disabled: i === 0, onclick: function () { go(-1); } }, 'Previous'),
-        last ? h('button', { class: 'btn pri', type: 'button', onclick: function () { close(); markCooked(r, v); } }, 'Finish')
-          : h('button', { class: 'btn pri', type: 'button', onclick: function () { go(1); } }, 'Next step'))));
+        last ? h('button', { class: 'btn pri', type: 'button', onclick: finish }, icon('check'), 'Finish')
+          : h('button', { class: 'btn pri', type: 'button', onclick: function () { go(1); } }, k < 0 ? 'Start step 1' : 'Next step'))));
   }
   el = h('div', { class: 'cook', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Cooking ' + r.title });
-  document.body.append(el);
+  document.body.append(el); document.body.classList.add('locked');
   document.addEventListener('keydown', key);
   paint();
+  var f = el.querySelector('footer .pri'); if (f) f.focus({ preventScroll: true });
 }
 
 /* ---------- editor ---------- */
