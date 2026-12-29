@@ -1,4 +1,4 @@
-"""This repo is public: keep chat titles and excluded recipes out of data/recipes.json."""
+"""This repo is public: keep chat titles, excluded recipes and your own recipes (My recipes) out of data/recipes.json."""
 import json
 from pathlib import Path
 
@@ -9,7 +9,7 @@ def scrub(recipes):
     excluded = set(json.loads(EXCLUDE_FILE.read_text())) if EXCLUDE_FILE.exists() else set()
     out = []
     for r in recipes:
-        if r["id"] in excluded:
+        if r["id"] in excluded or r.get("mine"):
             continue
         out.append(dict(r, srcTitle=""))
     return out

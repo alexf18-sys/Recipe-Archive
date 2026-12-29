@@ -111,6 +111,11 @@ class Privacy(unittest.TestCase):
         self.assertEqual([r["id"] for r in out], ["salsa"])
         self.assertEqual(out[0]["srcTitle"], "")
 
+    def test_scrub_drops_my_recipes(self):
+        import privacy
+        recs = [{"id": "my-pozole", "mine": True, "versions": [{"v": 1}]}, {"id": "salsa", "versions": [{"v": 1}]}]
+        self.assertEqual([r["id"] for r in privacy.scrub(recs)], ["salsa"])
+
     def test_changes_text_has_no_chat_title(self):
         out, _ = ie.merge_into([], [dict(ie.extract_recipes(RECIPE_MD)[0], date="2026-01-01", src="", srcTitle="Secret chat")])
         self.assertNotIn("Secret", json.dumps(out))
