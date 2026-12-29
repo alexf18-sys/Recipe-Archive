@@ -489,6 +489,173 @@
  {
   "cat": "Other",
   "current": 2,
+  "partial": false,
+  "src": "",
+  "srcTitle": "",
+  "summary": "1.5 lb sandwich loaf for the Cuisinart CBK-110. Version 2 is the full-length White program (3:25); version 1 is the Ultra-Fast program (2:03). Only the yeast and the program differ.",
+  "tags": [
+   "bread",
+   "bread machine",
+   "CBK-110"
+  ],
+  "title": "Bread machine white bread (CBK-110)",
+  "updated": "2026-12-28",
+  "versions": [
+   {
+    "changes": "The fast alternative. Uses 2 1/2 tsp rapid-rise yeast on the Ultra-Fast program. 1 lb and 1.5 lb loaves only.",
+    "date": "2026-12-28",
+    "ing": [
+     [
+      1.125,
+      "cup",
+      "water, room temperature (266 g)"
+     ],
+     [
+      2.5,
+      "tbsp",
+      "unsalted butter, soft, in small pieces"
+     ],
+     [
+      1,
+      "tbsp",
+      "granulated sugar"
+     ],
+     [
+      1.5,
+      "tsp",
+      "Morton kosher salt (2 tsp if Diamond Crystal)"
+     ],
+     [
+      3,
+      "cup",
+      "bread flour (390 g)"
+     ],
+     [
+      3,
+      "tbsp",
+      "nonfat dry milk"
+     ],
+     [
+      2.5,
+      "tsp",
+      "rapid-rise yeast"
+     ]
+    ],
+    "label": "Ultra-Fast program (about 2 hours)",
+    "notes": "Must be rapid-rise yeast. Expect a slightly denser loaf with a milder flavor than the full-length version. Best the day it is baked, then good for toast.",
+    "servings": 12,
+    "steps": [
+     [
+      "Load the pan",
+      "Fit the paddle. Add the water, butter, sugar and salt, then the flour and dry milk. Make a small well in the flour and put the yeast in it, away from the liquid.",
+      0
+     ],
+     [
+      "Start the machine",
+      "Select Ultra-Fast, 1.5 lb and medium crust if offered. Press START. Total time is 2:03.",
+      0
+     ],
+     [
+      "Check the dough",
+      "After about 8 minutes of kneading, look for a smooth, slightly tacky ball. Add water 1 tsp at a time if it is dry and ragged, or flour 1 tbsp at a time if it smears on the pan.",
+      480
+     ],
+     [
+      "Bake",
+      "Leave the lid closed until the cycle ends.",
+      6900
+     ],
+     [
+      "Cool",
+      "Turn the loaf out right away, take out the paddle if it is stuck in the loaf, and cool on a rack at least 30 minutes before slicing.",
+      1800
+     ]
+    ],
+    "v": 1
+   },
+   {
+    "changes": "The full-length loaf. Drops the yeast to 1 tsp and uses the White program for a longer rise, better flavor and a softer, more even crumb.",
+    "date": "2026-12-28",
+    "ing": [
+     [
+      1.125,
+      "cup",
+      "water, room temperature (266 g)"
+     ],
+     [
+      2.5,
+      "tbsp",
+      "unsalted butter, soft, in small pieces"
+     ],
+     [
+      1,
+      "tbsp",
+      "granulated sugar"
+     ],
+     [
+      1.5,
+      "tsp",
+      "Morton kosher salt (2 tsp if Diamond Crystal)"
+     ],
+     [
+      3,
+      "cup",
+      "bread flour (390 g)"
+     ],
+     [
+      3,
+      "tbsp",
+      "nonfat dry milk"
+     ],
+     [
+      1,
+      "tsp",
+      "instant, bread machine or active dry yeast"
+     ]
+    ],
+    "label": "Full-length White program",
+    "notes": "2 lb loaf: 1 1/2 cups water, 3 1/2 tbsp butter, 4 tsp sugar, 2 tsp Morton kosher salt, 4 cups (520 g) bread flour, 1/4 cup dry milk, 1 1/2 tsp yeast; White program, 3:30. Keeps 2 to 3 days at room temperature, or slice and freeze.",
+    "servings": 12,
+    "steps": [
+     [
+      "Load the pan",
+      "Fit the paddle. Add the water, butter, sugar and salt, then the flour and dry milk. Make a small well in the flour and put the yeast in it, away from the liquid.",
+      0
+     ],
+     [
+      "Start the machine",
+      "Select White, 1.5 lb and medium crust. Press START. Total time is 3:25.",
+      0
+     ],
+     [
+      "Check the dough",
+      "After about 10 minutes of kneading, look for a smooth, slightly tacky ball. Add water 1 tsp at a time if it is dry and ragged, or flour 1 tbsp at a time if it smears on the pan.",
+      600
+     ],
+     [
+      "Remove the paddle (optional)",
+      "At the paddle signal, about 1 hour 15 minutes in, press START/STOP to pause. Lift out the dough, take out the paddle, set the dough back and press START/STOP again. This leaves a smaller hole in the loaf.",
+      3900
+     ],
+     [
+      "Bake",
+      "Leave the lid closed until the cycle ends.",
+      7800
+     ],
+     [
+      "Cool",
+      "Turn the loaf out right away and cool on a rack at least 30 minutes before slicing.",
+      1800
+     ]
+    ],
+    "v": 2
+   }
+  ],
+  "id": "bread-machine-white-bread"
+ },
+ {
+  "cat": "Other",
+  "current": 2,
   "partial": true,
   "src": "https://claude.ai/chat/033314a7-991c-43d9-8409-b74e138b708f",
   "srcTitle": "",
